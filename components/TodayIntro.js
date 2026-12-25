@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { animate, stagger } from 'animejs';
-import { todayBriefing } from '@/lib/logic.js';
+import { briefingSummary, todayBriefing } from '@/lib/logic.js';
 import { greetingForHour, longWeekday } from '@/lib/format.js';
 import TaskRow from './TaskRow.js';
 
@@ -16,12 +17,7 @@ export default function TodayIntro({ tasks, today, userName, onDone, onOpenDeal,
   const mountedRef = useRef(true);
 
   const { mustDo, highPriority, topTasks } = todayBriefing(tasks, 3);
-  const summaryParts = [];
-  if (mustDo > 0) summaryParts.push(`${mustDo} due today`);
-  if (highPriority > 0) summaryParts.push(`${highPriority} closing soon`);
-  const summary = summaryParts.length
-    ? summaryParts.join(' · ')
-    : tasks.length ? `${tasks.length} to review` : 'Nothing due today.';
+  const summary = briefingSummary(mustDo, highPriority, tasks.length);
 
   const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -35,8 +31,8 @@ export default function TodayIntro({ tasks, today, userName, onDone, onOpenDeal,
     const card = cardRef.current;
     if (!card || reducedMotion()) return undefined;
     const rows = card.querySelectorAll('.today-brief-task');
-    const anims = [animate(card, { opacity: [0, 1], translateY: [8, 0], duration: 220, ease: 'out(3)' })];
-    if (rows.length) anims.push(animate(rows, { opacity: [0, 1], translateY: [6, 0], duration: 180, delay: stagger(35), ease: 'out(3)' }));
+    const anims = [animate(card, { opacity: [0, 1], translateY: [16, 0], scale: [0.985, 1], duration: 420, ease: 'out(3)' })];
+    if (rows.length) anims.push(animate(rows, { opacity: [0, 1], translateY: [10, 0], duration: 360, delay: stagger(70), ease: 'out(3)' }));
     return () => anims.forEach((anim) => { if (anim && anim.revert) anim.revert(); });
   }, []);
 
@@ -55,7 +51,7 @@ export default function TodayIntro({ tasks, today, userName, onDone, onOpenDeal,
     const chrome = overlay.querySelectorAll('.today-intro-chrome');
     if (chrome.length) animate(chrome, { opacity: 0, duration: 160, ease: 'out(2)' });
     const backdrop = overlay.querySelector('.today-intro-backdrop');
-    if (backdrop) animate(backdrop, { opacity: 0, duration: 220, ease: 'inOut(2)' });
+    if (backdrop) animate(backdrop, { opacity: 0, duration: 540, ease: 'inOut(2)' });
     Object.assign(card.style, {
       position: 'fixed',
       left: `${from.left}px`,
@@ -71,7 +67,7 @@ export default function TodayIntro({ tasks, today, userName, onDone, onOpenDeal,
       top: to.top,
       width: to.width,
       height: to.height,
-      duration: 320,
+      duration: 560,
       ease: 'inOut(3)',
       onComplete: () => { if (mountedRef.current) onDone(); }
     });
@@ -97,7 +93,9 @@ export default function TodayIntro({ tasks, today, userName, onDone, onOpenDeal,
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [externalPaused, onDone]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div className="today-intro" ref={overlayRef} role="dialog" aria-modal="true" aria-label="Today briefing" onClick={handleOverlayClick}>
       <div className="today-intro-backdrop" />
       <div className="today-intro-controls today-intro-chrome">
@@ -108,16 +106,17 @@ export default function TodayIntro({ tasks, today, userName, onDone, onOpenDeal,
           <div className="today-brief-head">
             <h1>Today</h1>
             <p className="today-brief-date">{longWeekday(today)}</p>
-            <p className="today-brief-hello">{greetingForHour(new Date().getHours())}, {userName}</p>
+            <p className="today-brief-hello">{greetingForHour(new Date().getHours())}, {userName}<span className="greeting-dot">.</span></p>
           </div>
           <p className="today-brief-summary">{summary}</p>
-          {topTasks.length > 0 && (
+          {topTasks.length ? (
             <ul className="today-brief-list">
               {topTasks.map((task) => <TaskRow key={task.key} task={task} onOpen={onOpenDeal} className="today-brief-task" />)}
             </ul>
-          )}
+          ) : <p className="today-brief-empty">No moves ready right now.</p>}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

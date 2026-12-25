@@ -34,7 +34,7 @@ export function SearchInput({ value, onChange, label = 'Search deals', placehold
 }
 
 export function NewLeadButton({ editable, onClick }) {
-  return editable ? <Button onClick={onClick}>+ New lead</Button> : null;
+  return editable ? <Button onClick={onClick}>＋ New lead</Button> : null;
 }
 
 export function EmptyState({ title, children }) {
@@ -46,3 +46,12 @@ export function EmptyState({ title, children }) {
   );
 }
 
+// Decorative "PORCHLIGHT / ..." header line used by the landscape panels.
+export function Topline({ label, live, className = 'landscape-topline', liveClass = 'landscape-live' }) {
+  return (
+    <div className={className}>
+      <span>{label}</span>
+      <span className={liveClass}><i /> {live}</span>
+    </div>
+  );
+}

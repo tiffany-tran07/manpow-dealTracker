@@ -1,6 +1,6 @@
 import { attentionReasons, dealValue, isLive, liveStages, nextStepText, totalValue } from '@/lib/logic.js';
 import { formatCurrency, plural, shortDate } from '@/lib/format.js';
-import { ContactDot, EmptyState } from '../ui.js';
+import { ContactDot, EmptyState, Topline } from '../ui.js';
 
 // Deals grouped into stage rows, followed by Closed and Fell through totals.
 // Deal count leads; money is quiet secondary text for the agent.
@@ -8,6 +8,8 @@ export default function ByStageView({ deals, today, onOpen }) {
   const active = deals.filter(isLive);
   return (
     <>
+      <ByStageBanner deals={active} />
+
       <div className="pipeline-grid">
         {liveStages.map((item) => {
           const cards = active.filter((deal) => deal.stage === item);
@@ -34,7 +36,7 @@ export default function ByStageView({ deals, today, onOpen }) {
           return (
             <section className="panel" key={item}>
               <div className="section-head"><h2>{item}</h2><span className="deal-value">{formatCurrency(totalValue(ended))}</span></div>
-              <div className="subhead">{ended.length} {plural(ended.length, 'deal')}</div>
+              <div className="subhead">{ended.length} {item === 'Closed' ? 'completed' : 'ended'} {plural(ended.length, 'deal')}</div>
             </section>
           );
         })}
@@ -53,5 +55,35 @@ function StageCard({ deal, today, onOpen }) {
         {attentionReasons(deal, today).slice(0, 2).map((reason) => <span className={`flag ${reason.tone}`} key={reason.key}>{reason.label}</span>)}
       </div>
     </button>
+  );
+}
+
+function ByStageBanner({ deals }) {
+  const max = Math.max(1, ...liveStages.map((stage) => totalValue(deals.filter((deal) => deal.stage === stage))));
+  return (
+    <section className="landscape-panel pipeline-landscape" aria-label="Deals by stage at a glance">
+      <Topline label="PORCHLIGHT / DEALS BY STAGE" live="ACTIVE DEALS" />
+      <div className="landscape-intro">
+        <div>
+          <span className="landscape-overline">ACTIVE DEALS</span>
+          <strong>{deals.length}</strong>
+          <p>{formatCurrency(totalValue(deals))} total value</p>
+        </div>
+        <div className="landscape-index">01—05<span>ACTIVE STAGES</span></div>
+      </div>
+      <div className="stage-terrain">
+        {liveStages.map((stage, index) => {
+          const group = deals.filter((deal) => deal.stage === stage);
+          const amount = totalValue(group);
+          return (
+            <div className="terrain-stage" key={stage}>
+              <div className="terrain-meta"><span>0{index + 1} / {stage}</span><b>{group.length}</b></div>
+              <div className="terrain-track"><span style={{ width: `${amount ? Math.max(8, (amount / max) * 100) : 0}%` }} /></div>
+              <small>{formatCurrency(amount)}</small>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

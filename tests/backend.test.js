@@ -51,7 +51,7 @@ test('stage moves, reasons, fell-through, and revival follow the rules', () => {
 
   const p015 = service.getDealForUser(db, daniel, 'P015');
   assert.equal(p015.nextStepDate, null);
-  assert.throws(() => service.applyDealAction(db, daniel, 'P015', { action: 'move-stage', stage: 'Under contract' }, today), hasStatus(400, /next-step date/));
+  assert.throws(() => service.applyDealAction(db, daniel, 'P015', { action: 'move-stage', stage: 'Under contract' }, today), hasStatus(400, /due date/));
   service.applyDealAction(db, daniel, 'P015', { action: 'next-step', nextStep: 'Send contract', nextStepDate: today }, today);
   assert.equal(service.applyDealAction(db, daniel, 'P015', { action: 'move-stage', stage: 'Under contract' }, today).stage, 'Under contract');
 

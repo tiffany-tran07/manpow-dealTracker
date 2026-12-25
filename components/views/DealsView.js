@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { isLive, isWaiting, rankToday, stages } from '@/lib/logic.js';
+import { plural } from '@/lib/format.js';
 import DealRow from '../DealRow.js';
 import { EmptyState, NewLeadButton, PageHead, SearchInput } from '../ui.js';
 import ByStageView from './PipelineView.js';
 
 // Agent's Deals screen: filter bar on top, then All deals or By stage.
 const DATE_FIELDS = [
-  { key: 'nextStepDate', label: 'Next step date' },
+  { key: 'nextStepDate', label: 'Due date' },
   { key: 'closingDate', label: 'Closing date' },
   { key: 'createdAt', label: 'Created date' },
   { key: 'lastHomeownerContact', label: 'Last contact' }
@@ -14,7 +15,7 @@ const DATE_FIELDS = [
 
 const STATUS_FILTERS = [
   ['all', 'All'],
-  ['attention', 'Flagged'],
+  ['attention', 'Needs attention'],
   ['waiting', 'Waiting'],
   ['closed', 'Closed']
 ];
@@ -72,8 +73,9 @@ export default function DealsView({ deals, today, query, setQuery, mode, setMode
   return (
     <>
       <PageHead
+        kicker="Deals"
         title="Deals"
-        sub={`${activeCount} active${listing && filtersOn ? ` · ${listed.length} shown` : ''}`}
+        sub={`${activeCount} active ${plural(activeCount, 'deal')}${listing && filtersOn ? ` · ${listed.length} shown` : ''}`}
       >
         <div className="today-actions"><NewLeadButton editable={editable} onClick={onNewLead} /></div>
       </PageHead>
@@ -81,7 +83,7 @@ export default function DealsView({ deals, today, query, setQuery, mode, setMode
       <section className="deals-filterbar" aria-label="Filter deals">
         <div className="deals-filter-row">
           <div className="view-tabs" role="tablist" aria-label="Deals view">
-            {[['stage', 'Stages'], ['list', 'List']].map(([item, label]) => (
+            {[['stage', 'By stage'], ['list', 'All deals']].map(([item, label]) => (
               <button key={item} role="tab" aria-selected={mode === item} className={mode === item ? 'active' : ''} onClick={() => setMode(item)}>
                 {label}
               </button>
@@ -127,7 +129,7 @@ export default function DealsView({ deals, today, query, setQuery, mode, setMode
             <div className="attention-list">
               {listed.length
                 ? listed.map((deal) => <DealRow key={deal.id} deal={deal} today={today} onOpen={onOpen} />)
-                : <EmptyState>No matches.</EmptyState>}
+                : <EmptyState>No matching deals.</EmptyState>}
             </div>
           </div>
         )}

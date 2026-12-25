@@ -75,11 +75,12 @@ export default function OverviewView({ deals, today, onOpen, onNewLead, editable
           <NewLeadButton editable={editable} onClick={onNewLead} />
         </div>
       </PageHead>
+      <div className="today-greeting-compact"><h2>Good day, {userName}<span className="greeting-dot">.</span></h2></div>
       <div className="today-dashboard-grid">
         <div className="today-main-column">
           <section className="today-actions-card" aria-labelledby="actions-heading">
             <div className="section-head">
-              <div><h2 id="actions-heading">Next actions</h2></div>
+              <div><span className="today-section-kicker">TODAY&apos;S CHECKLIST</span><h2 id="actions-heading">Next actions</h2></div>
               <div className="action-tabs" role="tablist" aria-label="Next actions">
                 <button type="button" role="tab" aria-selected={taskTab === 'ready'} className={taskTab === 'ready' ? 'active' : ''} onClick={() => setTaskTab('ready')}>Ready <b>{ready.length}</b></button>
                 <button type="button" role="tab" aria-selected={taskTab === 'waiting'} className={taskTab === 'waiting' ? 'active' : ''} onClick={() => setTaskTab('waiting')}>Waiting <b>{waiting.length}</b></button>
@@ -87,34 +88,33 @@ export default function OverviewView({ deals, today, onOpen, onNewLead, editable
             </div>
             {preview.length
               ? <ul className="task-list">{preview.map((task) => <TaskRow key={task.key} task={task} onOpen={openDeal} />)}</ul>
-              : <EmptyState>{taskTab === 'ready' ? 'Nothing due right now.' : 'No replies pending.'}</EmptyState>}
+              : <EmptyState>{taskTab === 'ready' ? 'No moves ready right now.' : 'Nothing is waiting on a response.'}</EmptyState>}
             <div className="task-footer">
               {tasks.length > 4
-                ? <button type="button" className="text-link" onClick={() => setActionsOpen(true)}>Show all {tasks.length}</button>
-                : <span className="task-hint">Mark a deal waiting from its page.</span>}
+                ? <button type="button" className="text-link" onClick={() => setActionsOpen(true)}>View all {tasks.length}</button>
+                : <span className="task-hint">Open a deal to mark it waiting on them.</span>}
             </div>
           </section>
         </div>
         <div className="today-side-column">
           <section className="today-feature" aria-label="Next up">
-            <div className="today-feature-top"><span>Next up</span></div>
+            <div className="today-feature-top"><span>NEXT UP</span></div>
             {next ? (
               <div className="today-feature-card">
                 <span className="today-feature-label">{next.deal.stage}</span>
-                <h2>{next.deal.homeowner}</h2>
+                <h2><button type="button" className="today-feature-link" onClick={() => onOpen(next.deal.id)}>{next.deal.homeowner}</button></h2>
                 <p>{next.deal.address}, {next.deal.city}</p>
                 <div className="today-feature-action">
                   <strong>{next.plainAction}</strong>
                   <span className={`task-status ${next.tone}`}>{next.statusLabel}</span>
                 </div>
-                <button type="button" onClick={() => onOpen(next.deal.id)}>Open</button>
               </div>
             ) : (
-              <div className="today-feature-card"><h2>Nothing due</h2><p>No deal needs action today.</p></div>
+              <div className="today-feature-card"><h2>All caught up</h2><p>Nothing needs attention right now.</p></div>
             )}
           </section>
           <section className="today-agenda" aria-labelledby="agenda-heading">
-            <div className="section-head"><div><h2 id="agenda-heading">Coming up</h2></div></div>
+            <div className="section-head"><div><span className="today-section-kicker">NEXT 7 DAYS</span><h2 id="agenda-heading">Coming up</h2></div></div>
             <div className="agenda-list">
               {agenda.map(({ date, items }) => {
                 const open = expandedDays.has(date);

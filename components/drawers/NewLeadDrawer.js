@@ -32,7 +32,7 @@ export default function NewLeadDrawer({ onClose, onCreate }) {
           <label>Address<input name="address" placeholder="123 Main St" /></label>
           <label>City<input name="city" placeholder="Dallas" /></label>
           <label>State<input name="state" defaultValue="TX" /></label>
-          <label>Next step date<input name="nextStepDate" type="date" /></label>
+          <label>Due date<input name="nextStepDate" type="date" /></label>
           <label>
             Investor
             <select name="investor">

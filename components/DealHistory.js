@@ -155,7 +155,7 @@ export function NoteComposer({ deal, canNote, run }) {
       <label htmlFor="deal-note">New note</label>
       <div className="note-composer-row">
         <textarea id="deal-note" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Write or speak a note…" rows={2} />
-        <Button type="submit" disabled={(!note.trim() && !photo) || saving || photoBusy}>{saving ? 'Saving…' : 'Save note'}</Button>
+        <Button type="submit" disabled={(!note.trim() && !photo) || saving || photoBusy}>{saving ? 'Saving…' : 'Save'}</Button>
       </div>
       <div className="note-tools">
         <button
@@ -163,16 +163,28 @@ export function NoteComposer({ deal, canNote, run }) {
           className={`note-tool ${listening ? 'active' : ''}`}
           onClick={toggleSpeech}
           disabled={!speechSupported}
-          title={speechSupported ? 'Add words with your voice' : 'Voice input is not supported in this browser.'}
+          aria-label={listening ? 'Stop listening' : 'Speak note'}
+          title={speechSupported ? (listening ? 'Stop listening' : 'Speak note') : 'Voice input is not supported in this browser.'}
         >
-          {listening ? 'Stop listening' : 'Speak'}
+          {listening ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /><path d="M8 21h8" /></svg>
+          )}
         </button>
-        <label className="note-tool">
-          {photoBusy ? 'Preparing photo…' : 'Add photo'}
-          <input className="visually-hidden" type="file" accept="image/*" capture="environment" onChange={choosePhoto} disabled={photoBusy} aria-label="Add a photo from camera or files" />
+        <label className="note-tool" title="Take a picture">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" /><circle cx="12" cy="13.5" r="3.2" /></svg>
+          <span className="visually-hidden">Take a picture</span>
+          <input className="visually-hidden" type="file" accept="image/*" capture="environment" onChange={choosePhoto} disabled={photoBusy} aria-label="Take a picture" />
+        </label>
+        <label className="note-tool" title="Choose a file">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4" /><path d="m7 9 5-5 5 5" /><path d="M5 16v3h14v-3" /></svg>
+          <span className="visually-hidden">Choose a file</span>
+          <input className="visually-hidden" type="file" accept="image/*" onChange={choosePhoto} disabled={photoBusy} aria-label="Choose a file" />
         </label>
         {listening && <span className="note-tool-status" role="status">Listening…</span>}
-        {photo && <button type="button" className="text-link" onClick={() => setPhoto(null)}>Remove photo</button>}
+        {photoBusy && <span className="note-tool-status" role="status">Preparing photo…</span>}
+        {photo && <button type="button" className="text-link note-tool-remove" onClick={() => setPhoto(null)}>Remove photo</button>}
       </div>
       {speechError && <div className="form-error" role="alert">{speechError}</div>}
       {photoError && <div className="form-error" role="alert">{photoError}</div>}

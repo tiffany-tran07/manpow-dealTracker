@@ -34,7 +34,7 @@ export default function LoginScreen({ initialEmail = '', onSignedIn }) {
           <span>porchlight</span>
         </div>
         <h1 id="login-title">Sign in</h1>
-        <p className="subhead">Sign in to see your deals.</p>
+        <p className="subhead">Keep every deal moving.</p>
 
         <form className="login-form" onSubmit={submit}>
           <label>Email<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required autoFocus /></label>
@@ -44,12 +44,12 @@ export default function LoginScreen({ initialEmail = '', onSignedIn }) {
         </form>
 
         <div className="login-demo">
-          <div className="workspace-label">Demo accounts</div>
+          <div className="workspace-label">DEMO ACCOUNTS</div>
           {USERS.map((user) => (
             <button type="button" className="login-demo-row" key={user.id} onClick={() => fill(user)}>
               <span className="mini-avatar">{user.initials}</span>
               <span><strong>{user.name} · {user.role}</strong><small>{user.email} / {DEMO_PASSWORDS[user.id]}</small></span>
-              <span className="login-demo-use">Fill</span>
+              <span className="login-demo-use">Use</span>
             </button>
           ))}
         </div>

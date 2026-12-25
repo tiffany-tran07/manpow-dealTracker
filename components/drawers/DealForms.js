@@ -30,7 +30,7 @@ export function NextStepForm({ deal, editable, readOnlyNote, run }) {
     <form onSubmit={submit}>
       <div className="form-grid">
         <label>Action<input value={nextStep} onChange={(event) => setNextStep(event.target.value)} disabled={!editable} /></label>
-        <label>Date<input type="date" value={nextStepDate} onChange={(event) => setNextStepDate(event.target.value)} disabled={!editable} /></label>
+        <label>Due date<input type="date" value={nextStepDate} onChange={(event) => setNextStepDate(event.target.value)} disabled={!editable} /></label>
       </div>
       {editable
         ? <div className="form-actions"><Button type="submit">Save next step</Button></div>
@@ -136,7 +136,7 @@ export function StageForm({ deal, targets, run, setError }) {
           {targets.map((stage) => <option key={stage}>{stage}</option>)}
         </select>
       </label>
-      {!deal.nextStepDate && <div className="subhead">Save a next-step date first.</div>}
+      {!deal.nextStepDate && <div className="subhead">Save a due date first.</div>}
       {target && moveNeedsReason(deal.stage, target) && (
         <label>Reason (required)<textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Why is this deal moving back?" /></label>
       )}

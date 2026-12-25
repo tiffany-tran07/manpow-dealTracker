@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { isLive, isStuck, totalValue } from '@/lib/logic.js';
 import { AGENTS } from '@/lib/demo-data.js';
-import { formatCurrency } from '@/lib/format.js';
+import { formatCurrency, plural } from '@/lib/format.js';
 import DealRow from '../DealRow.js';
-import { EmptyState, PageHead } from '../ui.js';
+import { EmptyState, PageHead, Topline } from '../ui.js';
 
 // Priya's per-agent view: pick an agent, see their live deals.
 export default function AgentsView({ deals, today, onOpen }) {
@@ -14,7 +14,16 @@ export default function AgentsView({ deals, today, onOpen }) {
 
   return (
     <div className="agents-page">
-      <PageHead title="Agents" />
+      <PageHead kicker="Manager workspace" title="Agents" sub="See each agent's workload and the deals that need follow-through." />
+
+      <section className="landscape-panel agents-landscape" aria-label="Team at a glance">
+        <Topline label="PORCHLIGHT / THE PEOPLE BEHIND THE DEALS" live="TEAM VIEW" />
+        <div className="agents-landscape-copy">
+          <span className="landscape-overline">TEAM ROSTER</span>
+          <strong>{AGENTS.length} agents. One clear view of their work.</strong>
+          <p>Select an agent to review active deals and open any deal for detail.</p>
+        </div>
+      </section>
 
       <div className="agent-selector" role="tablist" aria-label="Agents">
         {AGENTS.map((agent) => {
@@ -25,11 +34,11 @@ export default function AgentsView({ deals, today, onOpen }) {
             <button className={`agent-select-card ${isSelected ? 'active' : ''}`} role="tab" aria-selected={isSelected} key={agent.id} onClick={() => setSelectedId(agent.id)}>
               <span className="agent-select-top">
                 <span className="agent-select-avatar">{agent.initials}</span>
-                <span><strong>{agent.name}</strong></span>
+                <span><strong>{agent.name}</strong><small>Agent</small></span>
               </span>
               <span className="agent-select-metrics">
-                <span><b>{live.length}</b> active</span>
-                <span><b>{flagged.length}</b> flagged</span>
+                <span><b>{live.length}</b> live deals</span>
+                <span><b>{flagged.length}</b> need attention</span>
               </span>
             </button>
           );
@@ -38,13 +47,13 @@ export default function AgentsView({ deals, today, onOpen }) {
 
       <section className="panel agent-deals-panel">
         <div className="section-head">
-          <div><h2>Assigned deals</h2></div>
-          <span className="section-count">{active.length} · {formatCurrency(totalValue(active))}</span>
+          <div><span className="section-kicker">{selected.name.toUpperCase()} / ACTIVE WORK</span><h2>Live deals</h2></div>
+          <span className="section-count">{active.length} deals · {formatCurrency(totalValue(active))}</span>
         </div>
         <div className="attention-list">
           {active.length
             ? active.map((deal) => <DealRow key={deal.id} deal={deal} today={today} onOpen={onOpen} />)
-            : <EmptyState>No deals assigned.</EmptyState>}
+            : <EmptyState title="No live deals assigned">New assignments will appear here.</EmptyState>}
         </div>
       </section>
     </div>

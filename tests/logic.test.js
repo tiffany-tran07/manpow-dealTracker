@@ -176,6 +176,14 @@ test('today checklist sorts by highest priority before limiting rows', () => {
   assert.deepEqual(briefing.topTasks.map((task) => task.deal.id), ['closingPassed', 'closingToday', 'overdueOld']);
 });
 
+test('Daily briefing summary uses the restored wording and fallback copy', () => {
+  assert.equal(logic.briefingSummary(9, 2), '9 must do today · 2 closing within 7 days');
+  assert.equal(logic.briefingSummary(0, 2), '2 closing within 7 days');
+  assert.equal(logic.briefingSummary(3, 0), '3 must do today');
+  assert.equal(logic.briefingSummary(0, 0, 4), 'All clear for today · 4 ready to review');
+  assert.equal(logic.briefingSummary(0, 0, 0), 'All caught up for today');
+});
+
 test('coming up agenda covers the next 5 days from tomorrow with closings first', () => {
   const deals = [
     { ...base, id: 'closing', closingDate: '2026-12-28', nextStepDate: '2026-12-28' },
