@@ -183,6 +183,8 @@ test('hold pauses stale warnings and remove-hold clears it', () => {
   const released = service.applyDealAction(db, daniel, 'P019', { action: 'remove-hold' }, today);
   assert.equal(released.holdUntil, null);
   assert.equal(released.notes.at(-1).body, 'Hold removed.');
+  assert.throws(() => service.applyDealAction(db, daniel, 'P019', { action: 'hold', holdUntil: addDays(today, -1) }, today), hasStatus(400, /today or later/));
+  assert.equal(service.applyDealAction(db, daniel, 'P019', { action: 'hold', holdUntil: today }, today).holdUntil, today);
   db.close();
 });
 
@@ -251,5 +253,17 @@ test('notes can include a camera photo and reject invalid images', () => {
   assert.equal(both.notes.at(-1).image, image);
   assert.throws(() => service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: 'Bad photo', image: 'https://example.com/a.jpg' }, today), hasStatus(400, /valid image/));
   assert.throws(() => service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: 'Huge photo', image: `data:image/jpeg;base64,${'A'.repeat(6_000_001)}` }, today), hasStatus(400, /too large/));
+  db.close();
+});
+
+test('Priya and other agents are refused every write action', () => {
+  const db = fresh();
+  const before = service.getDealForUser(db, daniel, 'P019');
+  const actions = ['add-note', 'update-contact', 'next-step', 'details', 'log-contact', 'move-stage', 'wait-for-response', 'response-received', 'hold', 'remove-hold', 'close'];
+  for (const action of actions) {
+    assert.throws(() => service.applyDealAction(db, priya, 'P019', { action }, today), hasStatus(403, /read-only/), `Priya ${action}`);
+    assert.throws(() => service.applyDealAction(db, ida, 'P019', { action }, today), hasStatus(404, /Deal not found/), `Ida ${action}`);
+  }
+  assert.deepEqual(service.getDealForUser(db, daniel, 'P019'), before);
   db.close();
 });

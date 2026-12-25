@@ -273,3 +273,46 @@ test('overdue alert fires only when one agent has more than 10 overdue next step
   const alerts = logic.overdueAlerts(late('daniel', 11), agents, '2026-12-25');
   assert.deepEqual(alerts.map((item) => [item.agent.id, item.count]), [['daniel', 11]]);
 });
+
+test('a hold or a pending reply never hides a near closing', () => {
+  const held = { ...base, id: 'held', holdUntil: '2026-12-31', closingDate: '2026-12-26' };
+  const waiting = { ...base, id: 'waiting', waitingSince: '2026-12-24', closingDate: '2026-12-25' };
+  const { ready, waiting: pending } = logic.actionTasks([held, waiting], '2026-12-25');
+  assert.deepEqual(ready.map((task) => [task.deal.id, task.statusLabel]), [['waiting', 'Closes today'], ['held', 'Closes Sat']]);
+  assert.equal(pending.length, 0);
+  assert.deepEqual(logic.rankToday([held, waiting], '2026-12-25').map((deal) => deal.id), ['waiting', 'held']);
+  const far = logic.actionTasks([{ ...held, closingDate: '2027-01-20' }, { ...waiting, closingDate: '2027-01-20' }], '2026-12-25');
+  assert.equal(far.ready.length, 0);
+  assert.deepEqual(far.waiting.map((task) => task.deal.id), ['waiting']);
+});
+
+test('value uses the offer before list price, and ended deals total separately', () => {
+  assert.equal(logic.dealValue({ offerAmount: 90000, list_price: 100000 }), 90000);
+  assert.equal(logic.dealValue({ offerAmount: null, list_price: 100000 }), 100000);
+  assert.equal(logic.dealValue({}), 0);
+  const deals = [
+    { stage: 'Evaluating', list_price: 100000 },
+    { stage: 'Negotiating', offerAmount: 90000, list_price: 120000 },
+    { stage: 'Closed', list_price: 200000 },
+    { stage: 'Fell through', list_price: 300000 }
+  ];
+  assert.equal(logic.totalValue(deals.filter(logic.isLive)), 190000);
+  assert.equal(logic.totalValue(deals.filter((deal) => deal.stage === 'Closed')), 200000);
+  assert.equal(logic.totalValue(deals.filter((deal) => deal.stage === 'Fell through')), 300000);
+});
+
+test('every live stage turns stale on its limit day, not the day before', () => {
+  for (const [stage, limit] of Object.entries({ 'New lead': 2, Evaluating: 5, 'Offer made': 3, Negotiating: 3, 'Under contract': 7 })) {
+    const deal = { ...base, stage, lastHomeownerContact: '2026-12-10' };
+    assert.equal(logic.isStale(deal, `2026-12-${10 + limit - 1}`), false, `${stage} the day before`);
+    assert.equal(logic.isStale(deal, `2026-12-${10 + limit}`), true, `${stage} on the limit day`);
+  }
+});
+
+test('due today is not overdue, and closing soon ends after 7 days', () => {
+  assert.equal(logic.isOverdue({ ...base, nextStepDate: '2026-12-25' }, '2026-12-25'), false);
+  assert.equal(logic.isOverdue({ ...base, nextStepDate: '2026-12-24' }, '2026-12-25'), true);
+  const flags = (closingDate) => logic.attentionReasons({ ...base, closingDate }, '2026-12-25').map((reason) => reason.key);
+  assert.equal(flags('2027-01-01').includes('closing'), true);
+  assert.equal(flags('2027-01-02').includes('closing'), false);
+});
