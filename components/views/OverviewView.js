@@ -1,36 +1,45 @@
 import { useCallback, useEffect, useState } from 'react';
-import { actionTasks, comingUp, isLive, nextUp, shouldShowTodayIntro, todayIntroStorageKey } from '@/lib/logic.js';
+import { actionTasks, calendarMonth, isLive, nextUp, shouldShowTodayIntro, todayIntroStorageKey } from '@/lib/logic.js';
 import { addDays, longWeekday } from '@/lib/format.js';
-import { EmptyState, NewLeadButton, PageHead } from '../ui.js';
-import TaskRow from '../TaskRow.js';
+import { NewLeadButton, PageHead } from '../ui.js';
+import AnimatedTaskList from '../AnimatedTaskList.js';
 import NextActionsDrawer from '../drawers/NextActionsDrawer.js';
 import TodayIntro from '../TodayIntro.js';
 
 const dayHeading = (date) => new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const monthHeading = (year, month) => new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+const weekdayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 // Today: decide what to do next. Left column: greeting and the Next actions
-// checklist. Right column: Next up above the Coming up agenda.
-// Mobile stacks in that order. The first visit of the local day opens the
-// intro overlay; the docked layout stays visible behind it.
+// checklist. Right column: Next up above the Coming up calendar.
+// On small screens the checklist and Next up sit side by side above the
+// calendar. The first visit of the local day opens the intro overlay; the
+// docked layout stays visible behind it.
 export default function OverviewView({ deals, today, onOpen, onNewLead, editable, userName = 'there', accountId = null, detailOpen = false, onLaterClosings }) {
-  const [expandedDays, setExpandedDays] = useState(() => new Set());
+  const todayDate = new Date(`${today}T00:00:00`);
+  const [calMonth, setCalMonth] = useState(() => ({ year: todayDate.getFullYear(), month: todayDate.getMonth() }));
+  const [selectedDay, setSelectedDay] = useState(today);
   const [taskTab, setTaskTab] = useState('ready');
   const [actionsOpen, setActionsOpen] = useState(false);
   const [introOpen, setIntroOpen] = useState(false);
   const [introRun, setIntroRun] = useState(0);
 
-  const toggleDay = (day) => setExpandedDays((current) => {
-    const next = new Set(current);
-    if (next.has(day)) next.delete(day);
-    else next.add(day);
-    return next;
-  });
-
   const { ready, waiting } = actionTasks(deals, today);
   const tasks = taskTab === 'ready' ? ready : waiting;
   const preview = tasks.slice(0, 4);
   const next = nextUp(deals, today);
-  const agenda = comingUp(deals, today);
+  const weeks = calendarMonth(deals, calMonth.year, calMonth.month);
+  const selectedItems = weeks.flat().find((cell) => cell.date === selectedDay)?.items || [];
+
+  const shiftMonth = (delta) => {
+    const target = new Date(calMonth.year, calMonth.month + delta, 1);
+    const year = target.getFullYear();
+    const month = target.getMonth();
+    setCalMonth({ year, month });
+    const cells = calendarMonth(deals, year, month).flat().filter((cell) => cell.inMonth);
+    const withItems = cells.find((cell) => cell.items.length);
+    setSelectedDay(withItems ? withItems.date : (cells[0]?.date || null));
+  };
   const cutoff = addDays(today, 7);
   const laterClosings = deals.filter((deal) => isLive(deal) && deal.closingDate && deal.closingDate > cutoff);
   const openDeal = (id) => { setActionsOpen(false); onOpen(id); };
@@ -86,9 +95,12 @@ export default function OverviewView({ deals, today, onOpen, onNewLead, editable
                 <button type="button" role="tab" aria-selected={taskTab === 'waiting'} className={taskTab === 'waiting' ? 'active' : ''} onClick={() => setTaskTab('waiting')}>Waiting <b>{waiting.length}</b></button>
               </div>
             </div>
-            {preview.length
-              ? <ul className="task-list">{preview.map((task) => <TaskRow key={task.key} task={task} onOpen={openDeal} />)}</ul>
-              : <EmptyState>{taskTab === 'ready' ? 'No moves ready right now.' : 'Nothing is waiting on a response.'}</EmptyState>}
+            <AnimatedTaskList
+              key={taskTab}
+              tasks={preview}
+              onOpen={openDeal}
+              emptyMessage={taskTab === 'ready' ? 'No moves ready right now.' : 'Nothing is waiting on a response.'}
+            />
             <div className="task-footer">
               {tasks.length > 4
                 ? <button type="button" className="text-link" onClick={() => setActionsOpen(true)}>View all {tasks.length}</button>
@@ -114,28 +126,49 @@ export default function OverviewView({ deals, today, onOpen, onNewLead, editable
             )}
           </section>
           <section className="today-agenda" aria-labelledby="agenda-heading">
-            <div className="section-head"><div><span className="today-section-kicker">NEXT 7 DAYS</span><h2 id="agenda-heading">Coming up</h2></div></div>
-            <div className="agenda-list">
-              {agenda.map(({ date, items }) => {
-                const open = expandedDays.has(date);
-                const shown = open ? items : items.slice(0, 2);
+            <div className="section-head"><div><span className="today-section-kicker">CALENDAR</span><h2 id="agenda-heading">Coming up</h2></div></div>
+            <div className="cal-head">
+              <button type="button" className="cal-nav" aria-label="Previous month" onClick={() => shiftMonth(-1)}>‹</button>
+              <strong className="cal-month">{monthHeading(calMonth.year, calMonth.month)}</strong>
+              <button type="button" className="cal-nav" aria-label="Next month" onClick={() => shiftMonth(1)}>›</button>
+            </div>
+            <div className="cal-weekdays" aria-hidden="true">
+              {weekdayNames.map((name, index) => <span key={index}>{name}</span>)}
+            </div>
+            <div className="cal-grid">
+              {weeks.flat().map((cell) => {
+                const hasClosing = cell.items.some((item) => item.type === 'closing');
+                const hasStep = cell.items.some((item) => item.type === 'step');
+                const classes = ['cal-day'];
+                if (!cell.inMonth) classes.push('outside');
+                if (cell.date === today) classes.push('today');
+                if (cell.date === selectedDay) classes.push('selected');
+                const label = `${dayHeading(cell.date)}${cell.items.length ? `, ${cell.items.length} ${cell.items.length === 1 ? 'item' : 'items'}` : ''}`;
                 return (
-                  <div className="agenda-day" key={date}>
-                    <div className="agenda-date">{dayHeading(date)}</div>
-                    <div className="agenda-items">
-                      {shown.map((item) => (
-                        <button type="button" className="agenda-item" key={`${item.type}-${item.deal.id}`} onClick={() => onOpen(item.deal.id)}>
-                          {item.type === 'closing' && <span className="agenda-tag">Closing</span>}
-                          <span className="agenda-text">{item.type === 'closing' ? item.deal.homeowner : `${item.label} · ${item.deal.homeowner}`}</span>
-                        </button>
-                      ))}
-                      {items.length > 2 && <button type="button" className="text-link agenda-more" onClick={() => toggleDay(date)}>{open ? 'Show less' : `+${items.length - 2} more`}</button>}
-                      {!items.length && <span className="agenda-empty">No items</span>}
-                    </div>
-                  </div>
+                  <button type="button" key={cell.date} className={classes.join(' ')} aria-label={label} aria-pressed={cell.date === selectedDay} onClick={() => setSelectedDay(cell.date)}>
+                    <span className="cal-number">{cell.day}</span>
+                    <span className="cal-dots" aria-hidden="true">
+                      {hasClosing && <i className="cal-dot closing" />}
+                      {hasStep && <i className="cal-dot step" />}
+                    </span>
+                  </button>
                 );
               })}
             </div>
+            {selectedDay && (
+              <div className="cal-panel" aria-live="polite">
+                <div className="cal-panel-date">{dayHeading(selectedDay)}</div>
+                <div className="cal-items">
+                  {selectedItems.map((item) => (
+                    <button type="button" className="agenda-item" key={`${item.type}-${item.deal.id}`} onClick={() => onOpen(item.deal.id)}>
+                      {item.type === 'closing' && <span className="agenda-tag">Closing</span>}
+                      <span className="agenda-text">{item.type === 'closing' ? item.deal.homeowner : `${item.label} · ${item.deal.homeowner}`}</span>
+                    </button>
+                  ))}
+                  {!selectedItems.length && <span className="agenda-empty">No items</span>}
+                </div>
+              </div>
+            )}
             {laterClosings.length > 0 && (
               <div className="agenda-footer">
                 <button type="button" className="text-link" onClick={onLaterClosings}>Later closings</button>

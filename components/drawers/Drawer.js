@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
-// Centered dialog over a backdrop. Clicking the backdrop or × closes it.
-// The page behind is locked so only the dialog scrolls.
+// Full-page deal view. The page behind is locked while this view scrolls.
 export default function Drawer({ eyebrow, title, subtitle, onClose, children }) {
   useEffect(() => {
     const { body, documentElement } = document;
@@ -18,15 +17,17 @@ export default function Drawer({ eyebrow, title, subtitle, onClose, children }) 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <aside className="drawer" role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}>
-        <div className="drawer-head">
-          <div>
-            {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-            <h2>{title}</h2>
-            <div className="detail-address">{subtitle}</div>
+        <div className="drawer-page">
+          <div className="drawer-head">
+            <button className="drawer-back" aria-label="Back" onClick={onClose}><span aria-hidden="true">←</span></button>
+            <div>
+              {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+              <h2>{title}</h2>
+              <div className="detail-address">{subtitle}</div>
+            </div>
           </div>
-          <button className="close-btn" aria-label="Close" onClick={onClose}>×</button>
+          {children}
         </div>
-        {children}
       </aside>
     </div>
   );

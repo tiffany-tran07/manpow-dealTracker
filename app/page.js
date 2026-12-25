@@ -31,7 +31,7 @@ export default function Page() {
   const [newLeadOpen, setNewLeadOpen] = useState(false);
   const [dealsMode, setDealsMode] = useState('stage');
   const [dealsPreset, setDealsPreset] = useState(null);
-  const { deals, updateDeal, createDeal } = useDeals(session?.id, { onError: setToast, onUnauthorized: () => setSession(null) });
+  const { deals, updateDeal, updateContact, createDeal } = useDeals(session?.id, { onError: setToast, onUnauthorized: () => setSession(null) });
 
   const userName = session?.name;
   const isManager = userName === 'Priya';
@@ -89,6 +89,14 @@ export default function Page() {
   const saveDeal = async (action, payload, message) => {
     const result = await updateDeal(selectedId, action, payload);
     if (result.ok) setToast(message);
+    return result;
+  };
+
+  const saveContact = async (payload) => {
+    const id = selectedContact?.originDealId || deals.find((deal) => deal[payload.contactType === 'homeowner' ? 'homeowner' : 'investor'] === payload.name)?.id;
+    if (!id) return { ok: false, error: 'Related deal not found.' };
+    const result = await updateContact(id, payload);
+    if (result.ok) setToast('Contact info saved');
     return result;
   };
 
@@ -166,8 +174,10 @@ export default function Page() {
         <ContactDrawer
           contact={selectedContact}
           deals={deals}
+          editable={editable}
           onClose={() => { setSelectedId(selectedContact.originDealId); setSelectedContact(null); }}
           onOpenDeal={(id) => { setSelectedContact(null); setSelectedId(id); }}
+          onSave={saveContact}
         />
       )}
       {newLeadOpen && editable && <NewLeadDrawer onClose={() => setNewLeadOpen(false)} onCreate={createLead} />}

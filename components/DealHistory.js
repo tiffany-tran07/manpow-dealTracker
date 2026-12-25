@@ -152,10 +152,8 @@ export function NoteComposer({ deal, canNote, run }) {
 
   return (
     <form className="note-composer" onSubmit={submit}>
-      <label htmlFor="deal-note">New note</label>
       <div className="note-composer-row">
         <textarea id="deal-note" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Write or speak a note…" rows={2} />
-        <Button type="submit" disabled={(!note.trim() && !photo) || saving || photoBusy}>{saving ? 'Saving…' : 'Save'}</Button>
       </div>
       <div className="note-tools">
         <button
@@ -185,6 +183,7 @@ export function NoteComposer({ deal, canNote, run }) {
         {listening && <span className="note-tool-status" role="status">Listening…</span>}
         {photoBusy && <span className="note-tool-status" role="status">Preparing photo…</span>}
         {photo && <button type="button" className="text-link note-tool-remove" onClick={() => setPhoto(null)}>Remove photo</button>}
+        <Button type="submit" className="note-save" disabled={(!note.trim() && !photo) || saving || photoBusy}>{saving ? 'Saving…' : 'Save'}</Button>
       </div>
       {speechError && <div className="form-error" role="alert">{speechError}</div>}
       {photoError && <div className="form-error" role="alert">{photoError}</div>}
@@ -193,34 +192,30 @@ export function NoteComposer({ deal, canNote, run }) {
   );
 }
 
-// Collapsible deal history grouped by stage visit, newest visit first.
+// Deal history as a left-to-right stage journey. Every visit is its own node,
+// with the entries from that visit collected on a sticky note underneath.
 export function DealHistory({ deal }) {
   const visits = buildStageVisits(deal);
-  const currentIndex = visits[visits.length - 1].index;
+  const journeyRef = useRef(null);
   const [historyOpen, setHistoryOpen] = useState(true);
   const [mode, setMode] = useState('all');
   const [stageFilter, setStageFilter] = useState('all');
-  const [openVisit, setOpenVisit] = useState(currentIndex);
-
-  // A stage move makes the new visit current and the only open block.
-  useEffect(() => {
-    setOpenVisit(currentIndex);
-    setStageFilter('all');
-  }, [currentIndex]);
 
   const present = new Set(visits.map((visit) => visit.stage));
   const stageOptions = [...stages.filter((stage) => present.has(stage)), ...[...present].filter((stage) => !stages.includes(stage))];
-  const shown = visibleVisits(visits, mode, stageFilter);
+  const shown = visibleVisits(visits, mode, stageFilter).reverse();
 
-  const changeMode = (next) => {
-    setMode(next);
-    setOpenVisit(visibleVisits(visits, next, stageFilter)[0]?.index ?? null);
-  };
-  const changeStage = (next) => {
-    setStageFilter(next);
-    setOpenVisit(visibleVisits(visits, mode, next)[0]?.index ?? null);
-  };
-  const toggleVisit = (index) => setOpenVisit(openVisit === index ? null : index);
+  const changeMode = (next) => setMode(next);
+  const changeStage = (next) => setStageFilter(next);
+
+  useEffect(() => {
+    if (!historyOpen || !journeyRef.current) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      const journey = journeyRef.current;
+      journey.scrollLeft = journey.scrollWidth - journey.clientWidth;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [historyOpen, mode, stageFilter, deal.stage, deal.notes.length]);
 
   return (
     <section className="drawer-section deal-history" aria-labelledby="history-heading">
@@ -245,48 +240,44 @@ export function DealHistory({ deal }) {
               </select>
             </label>
           </div>
-          <div className="visit-list">
-            {shown.map((visit) => {
-              const open = openVisit === visit.index;
-              return (
-                <div className={`visit-block ${open ? 'open' : ''}`} key={visit.index}>
-                  <button type="button" className="visit-head" onClick={() => toggleVisit(visit.index)} aria-expanded={open}>
-                    <span className="visit-title">
+          {shown.length ? (
+            <div className="stage-journey" role="list" aria-label="Deal stage journey" ref={journeyRef}>
+              {shown.map((visit) => (
+                <article className={`journey-stop stage-${visit.stage.toLowerCase().replace(/\s+/g, '-')} ${visit.isCurrent ? 'current' : ''}`} role="listitem" key={visit.index}>
+                  <div className="journey-node">
+                    <span className="journey-node-title">
                       <strong>{visit.stage}</strong>
                       {visit.repeat > 1 && <span className="visit-repeat">{visit.repeatLabel}</span>}
                     </span>
-                    <span className="visit-meta">
-                      <span>{visitDates(visit)}</span>
-                      <span>{visit.noteCount} {plural(visit.noteCount, 'note')}</span>
-                      {visit.isCurrent && <span>Current</span>}
+                    <span className="journey-node-meta">
+                      {visitDates(visit)} · {visit.shown.length} {mode === 'notes'
+                        ? plural(visit.shown.length, 'note')
+                        : visit.shown.length === 1 ? 'entry' : 'entries'}
+                      {visit.isCurrent && <> · Current</>}
                     </span>
-                    {visit.reason && <span className="visit-reason">Reason: {visit.reason}</span>}
-                  </button>
-                  {open && (
-                    <div className="visit-entries">
-                      {visit.shown.length
-                        ? visit.shown.map((entry) => (
-                          <div className="timeline-item" key={entry.id}>
-                            <span className="timeline-dot" />
-                            <div className="timeline-copy">
-                              {entry.body && <strong>{entry.body}</strong>}
-                              {entry.image && (
-                                <a className="note-photo-link" href={entry.image} target="_blank" rel="noreferrer">
-                                  <img className="note-photo" src={entry.image} alt={`Photo attached by ${entry.author}`} loading="lazy" />
-                                </a>
-                              )}
-                              <span>{entry.author} · {shortDateTime(entry.createdAt)}</span>
-                            </div>
-                          </div>
-                        ))
-                        : <div className="subhead">No notes.</div>}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-            {!shown.length && <div className="subhead">No matches.</div>}
-          </div>
+                  </div>
+                  <div className="journey-sticky">
+                    {visit.reason && <div className="sticky-reason">Moved back: {visit.reason}</div>}
+                    {visit.shown.length ? (
+                      <ul>
+                        {visit.shown.map((entry) => (
+                          <li key={entry.id}>
+                            {entry.body && <span className="sticky-copy">{entry.body}</span>}
+                            {entry.image && (
+                              <a className="note-photo-link" href={entry.image} target="_blank" rel="noreferrer">
+                                <img className="note-photo journey-note-photo" src={entry.image} alt={`Photo attached by ${entry.author}`} loading="lazy" />
+                              </a>
+                            )}
+                            <small>{entry.author} · {shortDateTime(entry.createdAt)}</small>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : <span className="sticky-empty">No notes yet.</span>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : <div className="subhead">No matches.</div>}
         </>
       )}
     </section>

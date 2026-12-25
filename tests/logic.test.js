@@ -198,6 +198,27 @@ test('coming up agenda covers the next 5 days from tomorrow with closings first'
   assert.equal(days.some((day) => day.items.some((item) => item.deal.id === 'later')), false);
 });
 
+test('calendar month grid marks closing and step days', () => {
+  const deals = [
+    { ...base, id: 'closing', closingDate: '2026-12-28', nextStepDate: '2026-12-28' },
+    { ...base, id: 'step', nextStepDate: '2026-12-30', nextStep: 'Call homeowner' },
+    { ...base, id: 'later', closingDate: '2027-01-08', nextStepDate: '2027-01-08' }
+  ];
+  const weeks = logic.calendarMonth(deals, 2026, 11);
+  assert.equal(weeks.length, 5);
+  assert.equal(weeks.every((week) => week.length === 7), true);
+  assert.equal(weeks[0][0].date, '2026-11-29');
+  assert.equal(weeks[0][0].inMonth, false);
+  const day28 = weeks.flat().find((cell) => cell.date === '2026-12-28');
+  assert.equal(day28.inMonth, true);
+  assert.deepEqual(day28.items.map((item) => [item.deal.id, item.type]), [['closing', 'closing']]);
+  const day30 = weeks.flat().find((cell) => cell.date === '2026-12-30');
+  assert.deepEqual(day30.items.map((item) => [item.deal.id, item.type]), [['step', 'step']]);
+  const jan = logic.calendarMonth(deals, 2027, 0).flat().find((cell) => cell.date === '2027-01-08');
+  assert.equal(jan.inMonth, true);
+  assert.deepEqual(jan.items.map((item) => item.deal.id), ['later']);
+});
+
 test('stage visits follow every move and keep each note in its visit', () => {
   const deal = {
     ...base,

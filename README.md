@@ -4,7 +4,7 @@ A deal pipeline tracker for real estate agents, built for [Track 2: Agent Deal P
 
 ## What is included
 
-- Daniel, Ida, and Priya demo entry points. Daniel owns the seeded deals; Priya has a read-only manager view.
+- Daniel and Ida each have seeded deal pipelines; Priya has a read-only manager view across both agents.
 - Today queue ranked by closing date, overdue next steps, missing or due-today next steps, then stale deals.
 - Pipeline view across New lead, Evaluating, Offer made, Negotiating, and Under contract, with Closed and Fell through totals.
 - Deal detail history, stage moves with reasons, homeowner-contact notes, dated next steps, and on-hold dates.
@@ -72,7 +72,7 @@ tests/                Rule and backend tests (node:test)
 
 ## Backend
 
-- On first start the server creates `data/dealflow.db` (ignored by git) and seeds 30 synthetic deals from `data/properties.json`. Set `DEALFLOW_DB_PATH` to use another file.
+- On first start the server creates `data/dealflow.db` (ignored by git) and seeds 30 deals for Daniel plus 10 live deals for Ida from `data/properties.json`. Existing databases receive Ida's missing seed deals on their next startup. Set `DEALFLOW_DB_PATH` to use another file.
 - Sign in at `/` with email and password. `POST /api/session` checks the password against a scrypt hash in the `users` table and sets a signed, HTTP-only session cookie (7 days). `GET /api/session` returns the signed-in user; `DELETE /api/session` signs out. Every deals request is identified by that cookie; requests without a valid session get 401.
 - Set `SESSION_SECRET` in production. Without it the server makes a random secret at startup, so a restart signs everyone out.
 - `GET /api/deals` returns only the caller's deals for agents, and all deals for Priya. `POST /api/deals` creates a lead for an agent.
@@ -91,4 +91,4 @@ tests/                Rule and backend tests (node:test)
 
 ## Known limitations
 
-Persistence uses a local SQLite file, so it works on one server and is not shared between separate deployments or durable on serverless hosting. For deployment, move the store to a hosted Postgres database and set `DATABASE_URL`, or run the app on a host with a persistent disk. Sign-in uses fixed demo passwords shown on the login screen; there is no sign-up, password reset, or rate limiting. Ida has an account entry point but no seeded deals yet, matching the handoff's decision to generate her data later. Voice-to-text uses the browser SpeechRecognition API, which works best in Chrome and Edge and may need an internet connection. Note photos are compressed JPEG images stored in the local SQLite file. Message sync, configurable stale limits, and follow-up drafting are deferred.
+Persistence uses a local SQLite file, so it works on one server and is not shared between separate deployments or durable on serverless hosting. For deployment, move the store to a hosted Postgres database and set `DATABASE_URL`, or run the app on a host with a persistent disk. Sign-in uses fixed demo passwords shown on the login screen; there is no sign-up, password reset, or rate limiting. Voice-to-text uses the browser SpeechRecognition API, which works best in Chrome and Edge and may need an internet connection. Note photos are compressed JPEG images stored in the local SQLite file. Message sync, configurable stale limits, and follow-up drafting are deferred.

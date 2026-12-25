@@ -15,14 +15,19 @@ const priya = USERS.find((user) => user.id === 'priya');
 const fresh = () => dbc.openDb(':memory:');
 const hasStatus = (status, pattern) => (error) => error.status === status && pattern.test(error.message);
 
-test('seeded deals are visible to Daniel and Priya, not to Ida', () => {
+test('seeded deals are visible to their agents and Priya', () => {
   const db = fresh();
   assert.equal(service.listDealsForUser(db, daniel).length, 30);
-  assert.equal(service.listDealsForUser(db, ida).length, 0);
-  assert.equal(service.listDealsForUser(db, priya).length, 30);
+  const idaDeals = service.listDealsForUser(db, ida);
+  assert.equal(idaDeals.length, 10);
+  assert.ok(idaDeals.every((deal) => logic.isLive(deal)));
+  assert.equal(service.listDealsForUser(db, priya).length, 40);
   const deal = service.getDealForUser(db, daniel, 'P019');
   assert.equal(deal.stage, 'Under contract');
   assert.equal(deal.notes.length, 1);
+  const idaDeal = service.getDealForUser(db, ida, 'ida-P001');
+  assert.equal(idaDeal.ownerId, 'ida');
+  assert.equal(idaDeal.notes[0].author, 'Ida');
   db.close();
 });
 
@@ -34,9 +39,9 @@ test('permissions are enforced on the server', () => {
   assert.throws(() => service.createDeal(db, priya, { homeowner: 'Test' }, today), hasStatus(403, /read-only/));
   const idaDeal = service.createDeal(db, ida, { homeowner: 'Test Lead', nextStepDate: today }, today);
   assert.equal(idaDeal.ownerId, 'ida');
-  assert.equal(service.listDealsForUser(db, ida).length, 1);
+  assert.equal(service.listDealsForUser(db, ida).length, 11);
   assert.equal(service.listDealsForUser(db, daniel).length, 30);
-  assert.equal(service.listDealsForUser(db, priya).length, 31);
+  assert.equal(service.listDealsForUser(db, priya).length, 41);
   db.close();
 });
 
@@ -91,6 +96,28 @@ test('contact details persist on deals and validate email', () => {
   assert.equal(changed.investorPhone, '555-0200');
   assert.equal(changed.investorEmail, 'deals@cedar.example');
   assert.equal(service.listDealsForUser(db, daniel).find((deal) => deal.id === created.id).homeownerEmail, 'alex@example.com');
+  db.close();
+});
+
+test('profile contact edits update all related deals', () => {
+  const db = fresh();
+  const related = service.listDealsForUser(db, daniel).filter((deal) => deal.investor === 'Westline Investments');
+  assert.ok(related.length > 1, 'seed data should include an investor on several deals');
+  const changed = service.applyDealAction(db, daniel, related[0].id, {
+    action: 'update-contact', contactType: 'investor', name: 'Westline Investments', phone: '555-0999', email: 'deals@westline-new.example'
+  }, today);
+  assert.equal(changed.investorPhone, '555-0999');
+  assert.equal(changed.investorEmail, 'deals@westline-new.example');
+  for (const deal of service.listDealsForUser(db, daniel).filter((item) => item.investor === 'Westline Investments')) {
+    assert.equal(deal.investorPhone, '555-0999');
+    assert.equal(deal.investorEmail, 'deals@westline-new.example');
+  }
+  assert.throws(() => service.applyDealAction(db, priya, related[0].id, {
+    action: 'update-contact', contactType: 'investor', name: 'Westline Investments', phone: '', email: 'x@y.example'
+  }, today), hasStatus(403, /read-only/));
+  assert.throws(() => service.applyDealAction(db, daniel, related[0].id, {
+    action: 'update-contact', contactType: 'investor', name: 'Westline Investments', phone: '', email: 'invalid'
+  }, today), hasStatus(400, /contact email/));
   db.close();
 });
 
