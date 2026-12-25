@@ -8,3 +8,5 @@ data/*.db-wal
 data/*.db-shm
 .env.local
 .DS_Store
+.freebuff/
+templates/

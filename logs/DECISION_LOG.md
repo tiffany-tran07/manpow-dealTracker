@@ -6,11 +6,11 @@ Daniel is an agent juggling about 30 homeowner deals across a spreadsheet, texts
 
 ## Five decisions
 
-1. **Fit Daniel's workflow** (product). *Options:* reshape how he works, or fit around it. *Why:* a tool he has to adapt to is one he stops updating. The first release is deliberately small.
-2. **A short pipeline with explicit exceptions** (product). *Options:* a stage for every situation, or five live stages plus back moves, fall-through, revival and On hold. *Why:* damage, better offers and investor withdrawals need history, not more columns.
-3. **Rules in one file, enforced on the server** (technical). *Options:* rules in each screen, or one shared `lib/logic.js` used by the UI, API and seed. *Why:* the screen and the server cannot disagree, and the rules are testable.
-4. **SQLite** (technical). *Options:* a hosted Postgres database, or SQLite through Node's built-in `node:sqlite`. *Why:* real persistence with no extra service, which is enough for three demo users.
-5. **Railway with a persistent disk** (hosting). *Options:* Vercel plus a hosted database, or Railway. *Why:* Vercel has no persistent disk, so SQLite would have meant changing the database layer. Railway needed no code changes.
+1. **Fit Daniel's workflow** (product). _Options:_ reshape how he works, or fit around it. _Why:_ a tool he has to adapt to is one he stops updating. The first release is deliberately small.
+2. **A short pipeline with explicit exceptions** (product). _Options:_ a stage for every situation, or five live stages plus back moves, fall-through, revival and On hold. _Why:_ damage, better offers and investor withdrawals need history, not more columns.
+3. **Rules in one file, enforced on the server** (technical). _Options:_ rules in each screen, or one shared `lib/logic.js` used by the UI, API and seed. _Why:_ the screen and the server cannot disagree, and the rules are testable.
+4. **SQLite** (technical). _Options:_ a hosted Postgres database, or SQLite through Node's built-in `node:sqlite`. _Why:_ real persistence with no extra service, which is enough for three demo users.
+5. **Railway with a persistent disk** (hosting). _Options:_ Vercel plus a hosted database, or Railway. _Why:_ Vercel has no persistent disk, so SQLite would have meant changing the database layer. Railway needed no code changes.
 
 ## The questions for this track
 
@@ -38,6 +38,8 @@ Configurable stale limits, AI follow-up drafts and deal-history questions, email
 - The README said setting `DATABASE_URL` would switch to Postgres. The code never supported it. Found while checking the brief; removed.
 - A style edit deleted the manager chart's styling while tests still passed. Found by looking at the page; restored.
 - A "Where deals stall" chart was planned on stage history, but seeded deals have almost none. It measures time in the current stage instead.
+
+- A deal on hold or waiting on a reply dropped off Today even with a closing the next day, against my own rule. Found by trying edge cases; fixed and tested.
 
 ## Hosting and cost
 

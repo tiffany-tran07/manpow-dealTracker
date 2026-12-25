@@ -19,8 +19,8 @@
 
 ## How I verified the work
 
-- `npm test` (36 tests): stage moves, required reasons, revival, stale boundaries, hold, Today ranking, waiting deals, the more-than-10-overdue alert, agent and Priya permissions, and saved notes and contacts.
-- Gaps: no dedicated test for value totals, and no automated layout tests.
+- `npm test` (41 tests): stage moves, required reasons, revival, stale boundaries, hold, Today ranking, waiting deals, the more-than-10-overdue alert, value totals, agent and Priya permissions, and saved notes and contacts.
+- Gaps: no automated layout tests.
 - A production build started on an empty database, seeded it and accepted a sign-in.
 - Screens were checked by eye, with desktop and phone-width screenshots for the larger redesigns.
 
