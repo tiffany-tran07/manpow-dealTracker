@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isLive, isWaiting, rankToday, stages } from '@/lib/logic.js';
+import { isLive, isWaiting, matchesSearch, rankToday, stages } from '@/lib/logic.js';
 import { plural } from '@/lib/format.js';
 import DealRow from '../DealRow.js';
 import { EmptyState, NewLeadButton, PageHead, SearchInput, SortSelect } from '../ui.js';
@@ -32,7 +32,7 @@ export default function DealsView({ deals, today, query, setQuery, mode, setMode
   const dateActive = Boolean(from || to);
   const needle = query.trim().toLowerCase();
   const filtered = deals.filter((deal) => {
-    if (needle && !`${deal.homeowner} ${deal.address} ${deal.city} ${deal.stage} ${deal.investor || ''}`.toLowerCase().includes(needle)) return false;
+    if (!matchesSearch(deal, needle)) return false;
     if (stage !== 'all' && deal.stage !== stage) return false;
     if (!dateActive) return true;
     const value = deal[dateField];

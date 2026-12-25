@@ -96,7 +96,7 @@ lib/
   demo-data.js        Demo accounts and synthetic contacts
   api-client.js, use-deals.js, use-intro-animation.js   Browser-side helpers
   server/             SQLite schema and seed, request handling, permissions
-public/               Static landing page (/landing.html) and shared color tokens
+public/               Paintings and shared color tokens
 data/properties.json  Seed properties
 tests/                Rule and backend tests (node:test)
 ```

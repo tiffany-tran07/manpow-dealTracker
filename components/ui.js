@@ -46,16 +46,6 @@ export function EmptyState({ title, children }) {
   );
 }
 
-// Decorative "PORCHLIGHT / ..." header line used by the landscape panels.
-export function Topline({ label, live, className = 'landscape-topline', liveClass = 'landscape-live' }) {
-  return (
-    <div className={className}>
-      <span>{label}</span>
-      {live && <span className={liveClass}><i /> {live}</span>}
-    </div>
-  );
-}
-
 export function SortSelect({ options, value, onChange }) {
   return (
     <label className="sort-select">

@@ -1,3 +1,4 @@
+import ActionTabs from '../ActionTabs.js';
 import { EmptyState } from '../ui.js';
 import TaskRow from '../TaskRow.js';
 import Drawer from './Drawer.js';
@@ -7,10 +8,7 @@ export default function NextActionsDrawer({ tab, setTab, ready, waiting, onClose
   const tasks = tab === 'ready' ? ready : waiting;
   return (
     <Drawer eyebrow="Today" title="All actions" onClose={onClose}>
-      <div className="action-tabs drawer-tabs" role="tablist" aria-label="All actions">
-        <button type="button" role="tab" aria-selected={tab === 'ready'} className={tab === 'ready' ? 'active' : ''} onClick={() => setTab('ready')}>Ready <b>{ready.length}</b></button>
-        <button type="button" role="tab" aria-selected={tab === 'waiting'} className={tab === 'waiting' ? 'active' : ''} onClick={() => setTab('waiting')}>Waiting <b>{waiting.length}</b></button>
-      </div>
+      <ActionTabs tab={tab} setTab={setTab} ready={ready} waiting={waiting} label="All actions" className="drawer-tabs" />
       {tasks.length
         ? (
           <ul className="task-list drawer-task-list">

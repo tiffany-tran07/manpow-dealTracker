@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { actionTasks, dealStatus, dealValue, isLive, isStuck, isWaiting, liveStages, nextStepText, rankToday, totalValue } from '@/lib/logic.js';
+import { actionTasks, dealStatus, dealValue, isLive, isStuck, isWaiting, liveStages, matchesSearch, nextStepText, rankToday, totalValue } from '@/lib/logic.js';
 import { AGENTS } from '@/lib/demo-data.js';
 import { formatCurrency, plural } from '@/lib/format.js';
 import TaskRow from '../TaskRow.js';
@@ -27,7 +27,7 @@ export default function AgentsView({ deals, today, onOpen, initialAgentId }) {
   const needle = query.trim().toLowerCase();
   const applyFilters = (items) => {
     const matching = items.filter((deal) => {
-      if (needle && !`${deal.homeowner} ${deal.address} ${deal.city} ${deal.stage} ${deal.investor || ''}`.toLowerCase().includes(needle)) return false;
+      if (!matchesSearch(deal, needle)) return false;
       return stage === 'all' || deal.stage === stage;
     });
     if (status === 'attention') return rankToday(matching, today);

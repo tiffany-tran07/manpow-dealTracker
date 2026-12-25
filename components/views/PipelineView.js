@@ -1,8 +1,6 @@
 import { attentionReasons, dealValue, isLive, liveStages, nextStepText, totalValue } from '@/lib/logic.js';
 import { formatCurrency, plural, shortDate, stageClass } from '@/lib/format.js';
-import { ContactDot, EmptyState, Topline } from '../ui.js';
-
-// Class that gives a stage its colour, shared by the banner and the columns.
+import { ContactDot, EmptyState } from '../ui.js';
 
 // Deals grouped into stage columns (stacked on small screens), followed by Closed and Fell through totals.
 // Deal count leads; money is quiet secondary text for the agent.
@@ -64,7 +62,10 @@ function StageCard({ deal, today, onOpen }) {
 function ByStageBanner({ deals }) {
   return (
     <section className="landscape-panel pipeline-landscape" aria-label="Deals by stage at a glance">
-      <Topline label="PORCHLIGHT / DEALS BY STAGE" live="ACTIVE DEALS" />
+      <div className="landscape-topline">
+        <span>PORCHLIGHT / DEALS BY STAGE</span>
+        <span className="landscape-live"><i /> ACTIVE DEALS</span>
+      </div>
       <div className="landscape-intro">
         <div>
           <span className="landscape-overline">ACTIVE DEALS</span>

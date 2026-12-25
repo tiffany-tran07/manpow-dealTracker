@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { actionTasks, nextUp, shouldShowTodayIntro, todayIntroStorageKey } from '@/lib/logic.js';
 import { greetingForHour, longWeekday } from '@/lib/format.js';
 import { NewLeadButton, PageHead } from '../ui.js';
+import ActionTabs from '../ActionTabs.js';
 import AnimatedTaskList from '../AnimatedTaskList.js';
 import NextActionsDrawer from '../drawers/NextActionsDrawer.js';
 import TodayIntro from '../TodayIntro.js';
@@ -82,10 +83,7 @@ export default function OverviewView({ deals, today, onOpen, onNewLead, editable
           <section className="today-actions-card" aria-labelledby="actions-heading">
             <div className="section-head">
               <div><span className="today-section-kicker">TODAY&apos;S CHECKLIST</span><h2 id="actions-heading">Next actions</h2></div>
-              <div className="action-tabs" role="tablist" aria-label="Next actions">
-                <button type="button" role="tab" aria-selected={taskTab === 'ready'} className={taskTab === 'ready' ? 'active' : ''} onClick={() => setTaskTab('ready')}>Ready <b>{ready.length}</b></button>
-                <button type="button" role="tab" aria-selected={taskTab === 'waiting'} className={taskTab === 'waiting' ? 'active' : ''} onClick={() => setTaskTab('waiting')}>Waiting <b>{waiting.length}</b></button>
-              </div>
+              <ActionTabs tab={taskTab} setTab={setTaskTab} ready={ready} waiting={waiting} label="Next actions" />
             </div>
             <AnimatedTaskList
               key={taskTab}
