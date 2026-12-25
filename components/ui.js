@@ -55,3 +55,14 @@ export function Topline({ label, live, className = 'landscape-topline', liveClas
     </div>
   );
 }
+
+export function SortSelect({ options, value, onChange }) {
+  return (
+    <label className="sort-select">
+      Sort
+      <select value={value} onChange={(event) => onChange(event.target.value)}>
+        {options.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select>
+    </label>
+  );
+}

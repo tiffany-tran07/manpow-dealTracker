@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { isLive, isWaiting, rankToday, stages } from '@/lib/logic.js';
 import { plural } from '@/lib/format.js';
 import DealRow from '../DealRow.js';
-import { EmptyState, NewLeadButton, PageHead, SearchInput } from '../ui.js';
+import { EmptyState, NewLeadButton, PageHead, SearchInput, SortSelect } from '../ui.js';
+import { DEAL_SORTS, sortBy } from '@/lib/sort.js';
 import ByStageView from './PipelineView.js';
 
 // Agent's Deals screen: filter bar on top, then All deals or By stage.
@@ -26,6 +27,7 @@ export default function DealsView({ deals, today, query, setQuery, mode, setMode
   const [dateField, setDateField] = useState('nextStepDate');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const [sort, setSort] = useState('default');
 
   const dateActive = Boolean(from || to);
   const needle = query.trim().toLowerCase();
@@ -44,6 +46,7 @@ export default function DealsView({ deals, today, query, setQuery, mode, setMode
   if (status === 'attention') listed = rankToday(filtered, today);
   else if (status === 'waiting') listed = filtered.filter((deal) => isLive(deal) && isWaiting(deal));
   else if (status === 'closed') listed = filtered.filter((deal) => deal.stage === 'Closed');
+  listed = sortBy(listed, DEAL_SORTS, sort);
 
   const filtersOn = status !== 'all' || stage !== 'all' || dateActive || Boolean(query);
   // Filters and search apply to All deals only. By stage always shows every deal.
@@ -79,6 +82,7 @@ export default function DealsView({ deals, today, query, setQuery, mode, setMode
             ))}
           </div>
           {listing && <SearchInput value={query} onChange={setQuery} label="Search deals" placeholder="Search name, address, investor" />}
+          {listing && <SortSelect options={DEAL_SORTS} value={sort} onChange={setSort} />}
         </div>
         {listing && (
           <div className="deals-filter-row deals-filter-controls">

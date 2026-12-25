@@ -1,9 +1,8 @@
 import { attentionReasons, dealValue, isLive, liveStages, nextStepText, totalValue } from '@/lib/logic.js';
-import { formatCurrency, plural, shortDate } from '@/lib/format.js';
+import { formatCurrency, plural, shortDate, stageClass } from '@/lib/format.js';
 import { ContactDot, EmptyState, Topline } from '../ui.js';
 
 // Class that gives a stage its colour, shared by the banner and the columns.
-const stageClass = (stage) => `stage-tone-${stage.toLowerCase().replace(/\s+/g, '-')}`;
 
 // Deals grouped into stage columns (stacked on small screens), followed by Closed and Fell through totals.
 // Deal count leads; money is quiet secondary text for the agent.

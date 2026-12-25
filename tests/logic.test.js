@@ -252,3 +252,24 @@ test('attention queue keeps every active reason and excludes on-track deals', ()
   assert.deepEqual(reasons, ['closing', 'overdue', 'stale']);
   assert.equal(logic.rankToday([{ ...base, nextStepDate: '2026-12-30', lastHomeownerContact: '2026-12-24' }], '2026-12-25').length, 0);
 });
+
+test('stage ages count from the latest stage move, or creation if never moved', () => {
+  const moved = { ...base, id: 'a', notes: [
+    { type: 'system', stage: 'New lead', createdAt: '2026-12-01T09:00:00', body: 'New lead created.' },
+    { type: 'stage', stage: 'Evaluating', createdAt: '2026-12-21T09:00:00', body: 'Moved from New lead to Evaluating.' }
+  ] };
+  const unmoved = { ...base, id: 'b', createdAt: '2026-12-15', notes: [] };
+  const rows = logic.stageAges([moved, unmoved], '2026-12-25');
+  const evaluating = rows.find((row) => row.stage === 'Evaluating');
+  assert.equal(evaluating.count, 2);
+  assert.equal(evaluating.average, 7);
+  assert.equal(rows.find((row) => row.stage === 'New lead').average, null);
+});
+
+test('overdue alert fires only when one agent has more than 10 overdue next steps', () => {
+  const late = (ownerId, count) => Array.from({ length: count }, () => ({ ...base, ownerId, nextStepDate: '2026-12-24' }));
+  const agents = [{ id: 'daniel' }, { id: 'ida' }];
+  assert.deepEqual(logic.overdueAlerts([...late('daniel', 10), ...late('ida', 5)], agents, '2026-12-25'), []);
+  const alerts = logic.overdueAlerts(late('daniel', 11), agents, '2026-12-25');
+  assert.deepEqual(alerts.map((item) => [item.agent.id, item.count]), [['daniel', 11]]);
+});

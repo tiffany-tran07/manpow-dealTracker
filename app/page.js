@@ -30,6 +30,7 @@ export default function Page() {
   const [toast, setToast] = useState('');
   const [newLeadOpen, setNewLeadOpen] = useState(false);
   const [dealsMode, setDealsMode] = useState('stage');
+  const [agentId, setAgentId] = useState(null);
   const { deals, updateDeal, updateContact, createDeal } = useDeals(session?.id, { onError: setToast, onUnauthorized: () => setSession(null) });
 
   const userName = session?.name;
@@ -56,6 +57,7 @@ export default function Page() {
     setSelectedId(null);
     setSelectedContact(null);
     setNewLeadOpen(false);
+    setAgentId(null);
   };
 
   const signIn = (user) => { resetView(); setSession(user); };
@@ -67,11 +69,13 @@ export default function Page() {
   };
 
   const navigate = (item) => {
+    setAgentId(null);
     setView(item);
     setQuery('');
     window.scrollTo(0, 0);
   };
 
+  const openAgent = (id) => { navigate('agents'); setAgentId(id); };
   const openNewLead = () => { if (editable) setNewLeadOpen(true); };
   const openContact = (type, name) => { setSelectedContact({ type, name, originDealId: selectedId }); setSelectedId(null); };
 
@@ -109,7 +113,7 @@ export default function Page() {
   if (view === 'homes') {
     content = <HomesView deals={deals} onOpen={setSelectedId} />;
   } else if (view === 'agents' && isManager) {
-    content = <AgentsView deals={deals} {...shared} />;
+    content = <AgentsView deals={deals} {...shared} initialAgentId={agentId} />;
   } else if (view === 'deals' && !isManager) {
     content = (
       <DealsView
@@ -124,7 +128,7 @@ export default function Page() {
       />
     );
   } else if (isManager) {
-    content = <ManagerView deals={deals} {...shared} />;
+    content = <ManagerView deals={deals} {...shared} onOpenAgent={openAgent} />;
   } else {
     content = (
       <OverviewView

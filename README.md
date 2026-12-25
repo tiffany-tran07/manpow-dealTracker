@@ -13,6 +13,16 @@ A deal pipeline tracker for real estate agents, built for [Track 2: Agent Deal P
 - Homeowner and investor names on each deal open contact details and related deals. Phone and email can be added to a deal.
 - Priya's agent roster with each agent's live deals, stuck deals, overdue next steps, and workload status.
 
+## Decisions
+
+**Stages:** New lead, Evaluating, Offer made, Negotiating, Under contract, then Closed or Fell through. Each live stage is a different job for the agent (reach the seller, value the house, wait on an answer, agree terms, get to closing), so each needs its own follow-up pace. Closed and Fell through are kept apart so lost deals do not count as pipeline value.
+
+**Stale:** it depends on the stage. It is the number of days without homeowner contact: New lead 2, Evaluating 5, Offer made 3, Negotiating 3, Under contract 7. New leads cool fastest and an open offer or negotiation cannot sit long, while evaluation and contract work take longer. Deals on hold or waiting on a reply are not marked stale.
+
+**What Daniel sees first:** a short morning brief (once a day), then Today: a checklist ordered by closing today or passed, overdue, due today, closing within 7 days, missing next step, then stale. Next up and a calendar sit beside it.
+
+**What Priya needs:** a read-only dashboard rather than alerts. It shows team totals, each agent's workload, the stuck deals (stale, overdue or past closing), an alert when one agent has more than 10 overdue next steps, and count, value and average days in stage. Any deal opens to its full history, so she does not have to ask.
+
 ## Demo accounts
 
 | Account | Role | Email | Password |
@@ -91,4 +101,4 @@ tests/                Rule and backend tests (node:test)
 
 ## Known limitations
 
-Persistence uses a local SQLite file, so it works on one server and is not shared between separate deployments or durable on serverless hosting. For deployment, move the store to a hosted Postgres database and set `DATABASE_URL`, or run the app on a host with a persistent disk. Sign-in uses fixed demo passwords shown on the login screen; there is no sign-up, password reset, or rate limiting. Voice-to-text uses the browser SpeechRecognition API, which works best in Chrome and Edge and may need an internet connection. Note photos are compressed JPEG images stored in the local SQLite file. Message sync, configurable stale limits, and follow-up drafting are deferred.
+Persistence uses a local SQLite file, so it works on one server and is not shared between separate deployments or durable on serverless hosting. To deploy, run the app on a host with a persistent disk and point `DEALFLOW_DB_PATH` at a file on that disk, so data survives redeploys. There is no hosted-database support yet. Sign-in uses fixed demo passwords shown on the login screen; there is no sign-up, password reset, or rate limiting. Voice-to-text uses the browser SpeechRecognition API, which works best in Chrome and Edge and may need an internet connection. Note photos are compressed JPEG images stored in the local SQLite file. Message sync, configurable stale limits, and follow-up drafting are deferred.

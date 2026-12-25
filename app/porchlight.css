@@ -763,4 +763,128 @@ label.note-tool { position: relative; gap: 0; cursor: pointer; }
 .manager-headline strong { font-size:clamp(56px,7vw,88px); }
 .manager-headline .landscape-overline { font-size:12px; }
 @media(max-width:520px) { .manager-headline > div + div { padding-left:18px; } }
-.manager-dashboard .stuck-list { max-height:420px; overflow-y:auto; overscroll-behavior:contain; padding-right:6px; }
+.manager-dashboard .stuck-list { max-height:183px; overflow-y:auto; overscroll-behavior:contain; padding-right:6px; }
+.agent-name-link { padding:0; border:0; background:transparent; color:var(--ink); font:inherit; font-weight:650; text-align:left; cursor:pointer; text-decoration:underline transparent; text-underline-offset:4px; }
+.agent-name-link:hover, .agent-name-link:focus-visible { color:#a65f35; text-decoration-color:currentColor; }
+.agent-filters { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 22px 14px; }
+.agent-filters .search { flex:1 1 220px; min-width:0; }
+.agent-filters select { width:auto; }
+@media(max-width:650px) { .agent-filters { padding-left:16px; padding-right:16px; } }
+.sort-select { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; white-space:nowrap; }
+.sort-select select { width:auto; }
+.home-filters .sort-select { display:grid; gap:5px; font-size:11px; }
+.home-filters .sort-select select { width:100%; }
+
+/* One height and baseline for every control in the agent deal filters */
+.agent-filters .filter-row { margin:0; }
+.agent-filters .search, .agent-filters select, .agent-filters .filter-chip { box-sizing:border-box; height:38px; margin:0; padding-top:0; padding-bottom:0; font-size:13px; }
+.deals-filterbar .search, .deals-filterbar .sort-select select { box-sizing:border-box; height:38px; margin:0; padding-top:0; padding-bottom:0; font-size:13px; }
+
+/* Agents tab: stage bars carry the colour, the deal list stays calm. */
+.agents-page .agent-tone-0 { --agent-color:#a65f35; --agent-bg:#f8e8dc; }
+.agents-page .agent-tone-1 { --agent-color:#3f6248; --agent-bg:#e2ebe0; }
+.agents-page .agent-selector { margin-bottom:10px; }
+.agents-page .agent-select-card { gap:14px; align-content:start; background:var(--surface); border:0; }
+.agents-page .agent-select-card:hover { transform:none; }
+.agents-page .agent-select-card.active { background:var(--agent-bg); box-shadow:none; }
+.agents-page .agent-select-main { display:grid; gap:14px; padding:0; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+.agents-page .agent-select-avatar { background:var(--agent-color); color:#fffaf0; }
+.agents-page .agent-select-metrics b { color:var(--agent-color); }
+.agents-page .agent-deals-panel { border:0; box-shadow:none; background:transparent; }
+.agents-page .agent-deals-panel > .section-head { margin:0; border-bottom:0; }
+.agents-page .agent-deals-panel .section-kicker { color:var(--agent-color); }
+.agents-page .filter-chip.active { background:var(--agent-color); border-color:var(--agent-color); color:#fffaf0; }
+.agents-page .deal-row > .deal-meta:not(.deal-value)::before { content:''; display:inline-block; width:9px; height:9px; margin-right:7px; background:var(--stage-color); }
+@media(max-width:650px) {
+  .agents-page .agent-selector { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .agents-page .agent-select-card { gap:12px; padding:12px; }
+  .agents-page .agent-select-top { gap:8px; }
+  .agents-page .agent-select-avatar { width:34px; height:34px; font-size:13px; }
+  .agents-page .agent-select-metrics { display:grid; gap:2px; }
+}
+
+/* Manager chart: average days live deals have sat in each stage. */
+.stage-age { margin-top:18px; }
+.stage-age ul { margin:0; padding:0; list-style:none; }
+.stage-age li { display:grid; grid-template-columns:150px minmax(0,1fr); align-items:center; gap:4px 16px; padding:9px 0; }
+.stage-age-name strong, .stage-age-name small { display:block; }
+.stage-age-name strong { font-size:13px; }
+.stage-age-name small { color:var(--muted); font-size:11px; }
+.stage-age-bar { display:flex; align-items:center; gap:8px; }
+.stage-age-bar span { min-width:2px; height:16px; border-radius:0 4px 4px 0; background:var(--stage-color); }
+.stage-age-bar b { font-size:12px; white-space:nowrap; }
+@media(max-width:650px) {
+  .stage-age li { grid-template-columns:104px minmax(0,1fr); }
+}
+
+/* Agents components share Today's card, tab and row styling. */
+.agents-page .agent-select-card, .agents-page .agent-select-card.active, .agents-page .agent-deals-panel { border:1px solid #e9e7df; border-radius:28px; background:#fff; box-shadow:0 4px 25px rgba(45,48,41,.025); }
+.agents-page .agent-select-card { padding:24px; }
+.agents-page .agent-select-card.active { border-color:#d9c7a8; box-shadow:0 12px 35px rgba(31,41,30,.1); }
+.agents-page .agent-deals-panel { padding:24px !important; }
+.agents-page .agent-deals-panel > .section-head { margin:0 0 14px; padding:0; background:transparent; }
+.agents-page .agent-deals-panel > .section-head h2 { font-size:23px; }
+.agents-page .today-section-kicker { margin-bottom:5px; }
+.agents-page .agent-deals-panel .today-section-kicker { color:#a47551; }
+.agents-page .agent-filters { padding:0 0 14px; background:transparent; }
+.agents-page .action-tabs button.active { color:var(--ink); }
+@media(max-width:650px) {
+  .agents-page .agent-select-card { padding:14px; border-radius:22px; }
+  .agents-page .agent-deals-panel { padding:18px !important; border-radius:22px; }
+}
+.manager-dashboard .stage-age { background:#f7faf5; border-color:#dbe6d6; }
+
+/* Team totals under the agent cards, side by side at every width. */
+.agents-page .agent-totals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:0 0 22px; }
+.agent-totals > div { padding:18px 24px; border:1px solid #e9e7df; border-radius:28px; background:#fff; box-shadow:0 4px 25px rgba(45,48,41,.025); }
+.agent-totals b { display:block; font:500 36px/1.1 Georgia,serif; color:var(--ink); }
+.agent-totals span { color:var(--muted); font-size:12px; }
+@media(max-width:650px) {
+  .agents-page .agent-totals { gap:10px; }
+  .agent-totals > div { padding:14px; border-radius:22px; }
+}
+.agents-page .agent-selector { margin-bottom:14px; }
+.agent-totals > div { background:#3f6248; border-color:#3f6248; }
+.agent-totals b, .agent-totals span { color:#fff; }
+/* Totals read as one summary band, unlike the tappable agent cards above. */
+.agents-page .agent-totals { gap:0; border-radius:8px; background:#3f6248; }
+.agents-page .agent-totals > div { display:flex; align-items:baseline; justify-content:center; gap:10px; padding:11px 12px; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.agents-page .agent-totals > div + div { border-left:1px solid rgba(255,255,255,.3); }
+.agents-page .agent-totals b { font-size:24px; }
+.agents-page .agent-totals span { font-size:13px; }
+/* Agents screen spacing: 16px inside a group, 28px between groups. */
+.agents-page .page-head { margin-bottom:28px; }
+.agents-page .agent-selector { gap:16px; margin-bottom:16px; }
+.agents-page .agent-select-card { padding:20px 24px; }
+.agents-page .agent-totals { margin-bottom:28px; }
+.agents-page .agent-totals > div { padding:14px 16px; }
+.agents-page .agent-deals-panel { padding:28px !important; }
+.agents-page .agent-deals-panel > .section-head { margin-bottom:20px; }
+.agents-page .agent-filters { gap:12px; padding:0 0 20px; }
+.agents-page .task-list { gap:12px; }
+@media(max-width:650px) {
+  .agents-page .page-head { margin-bottom:20px; }
+  .agents-page .agent-selector { gap:10px; margin-bottom:10px; }
+  .agents-page .agent-select-card { padding:14px; }
+  .agents-page .agent-totals { margin-bottom:20px; }
+  .agents-page .agent-totals > div { padding:12px 8px; }
+  .agents-page .agent-deals-panel { padding:18px !important; }
+  .agents-page .agent-deals-panel > .section-head { margin-bottom:14px; }
+  .agents-page .agent-filters { gap:10px; padding-bottom:16px; }
+  .agents-page .task-list { gap:8px; }
+}
+/* Agent cards are small squares tethered to the left. */
+.agents-page .agent-selector { grid-template-columns:repeat(2,132px); justify-content:start; }
+.agents-page .agent-select-card { box-sizing:border-box; width:132px; height:132px; padding:0; }
+.agents-page .agent-select-main { width:100%; height:100%; place-content:center; justify-items:center; text-align:center; }
+.agents-page .agent-select-top { flex-direction:column; gap:8px; }
+/* Centre each square's contents and give the totals band clear space above. */
+.agents-page .agent-select-card { display:flex; }
+.agents-page .agent-select-main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; }
+.agents-page .agent-selector { margin-bottom:24px; }
+@media(max-width:650px) { .agents-page .agent-selector { margin-bottom:18px; } }
+.stage-ended { display:flex; flex-wrap:wrap; gap:8px 32px; margin:10px 0 0; padding-top:12px; border-top:1px solid #dbe6d6; font-size:12px; }
+.stage-ended div { display:flex; gap:8px; }
+.stage-ended dt { font-weight:700; }
+.stage-ended dd { margin:0; color:var(--muted); }
+.overdue-alert { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:0 0 16px; padding:14px 18px; border:1px solid #f0d6cd; border-radius:8px; background:#fbeae5; color:#8f3a2a; }

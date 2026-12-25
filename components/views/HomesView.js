@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import properties from '@/data/properties.json';
 import { formatCurrency } from '@/lib/format.js';
-import { EmptyState, PageHead, SearchInput } from '../ui.js';
+import { EmptyState, PageHead, SearchInput, SortSelect } from '../ui.js';
+import { HOME_SORTS, sortBy } from '@/lib/sort.js';
 
 const TYPES = [...new Set(properties.map((home) => home.property_type))].sort();
 const CITIES = [...new Set(properties.map((home) => home.city))].sort();
@@ -11,17 +12,20 @@ export default function HomesView({ deals, onOpen }) {
   const [search, setSearch] = useState('');
   const [type, setType] = useState('all');
   const [city, setCity] = useState('all');
+  const [sort, setSort] = useState('default');
   const needle = search.toLowerCase();
-  const visible = properties.filter((home) =>
+  const matching = properties.filter((home) =>
     (type === 'all' || home.property_type === type)
     && (city === 'all' || home.city === city)
     && (!needle || `${home.address} ${home.city} ${home.state} ${home.zip}`.toLowerCase().includes(needle)));
+  const visible = sortBy(matching, HOME_SORTS, sort);
 
   return (
     <>
       <PageHead kicker="Homes" title="Properties" sub={`${visible.length} ${visible.length === 1 ? 'home' : 'homes'} · linked to your deals`} />
       <div className="home-filters">
         <SearchInput value={search} onChange={setSearch} label="Search homes" placeholder="Search address or city" />
+        <SortSelect options={HOME_SORTS} value={sort} onChange={setSort} />
         <label>Type<select value={type} onChange={(event) => setType(event.target.value)}><option value="all">All types</option>{TYPES.map((item) => <option key={item}>{item}</option>)}</select></label>
         <label>City<select value={city} onChange={(event) => setCity(event.target.value)}><option value="all">All cities</option>{CITIES.map((item) => <option key={item}>{item}</option>)}</select></label>
       </div>
