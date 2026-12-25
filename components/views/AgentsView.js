@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { actionTasks, dealStatus, dealValue, isLive, isStuck, isWaiting, liveStages, matchesSearch, nextStepText, rankToday, totalValue } from '@/lib/logic.js';
+import { actionTasks, dealStatus, dealValue, isLive, isWaiting, liveStages, matchesSearch, nextStepText, rankToday, totalValue } from '@/lib/logic.js';
 import { AGENTS } from '@/lib/demo-data.js';
 import { formatCurrency, plural } from '@/lib/format.js';
 import TaskRow from '../TaskRow.js';
@@ -18,7 +18,6 @@ export default function AgentsView({ deals, today, onOpen, initialAgentId }) {
   const selected = AGENTS.find((agent) => agent.id === selectedId);
   const liveFor = (agent) => deals.filter((deal) => deal.ownerId === agent.id && isLive(deal));
   const active = liveFor(selected);
-  const teamLive = deals.filter(isLive);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
   const [stage, setStage] = useState('all');
@@ -73,11 +72,6 @@ export default function AgentsView({ deals, today, onOpen, initialAgentId }) {
             </div>
           );
         })}
-      </div>
-
-      <div className="agent-totals">
-        <div><b>{teamLive.length}</b><span>Total active deals</span></div>
-        <div><b>{teamLive.filter((deal) => isStuck(deal, today)).length}</b><span>Need attention</span></div>
       </div>
 
       <section className={`panel agent-deals-panel agent-tone-${AGENTS.indexOf(selected) % 2}`}>
