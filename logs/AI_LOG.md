@@ -39,6 +39,8 @@ Some of these ideas were deferred; see the decision log for what shipped.
 
 **What I would not trust AI to do on a team:** TODO, in your own words.
 
+- **Testing the intuitiveness of an application:**
+
 ## Full history
 
 TODO: add export links or transcript files for Freebuff, Claude Code and any other tool used.
