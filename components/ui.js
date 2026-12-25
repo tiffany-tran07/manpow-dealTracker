@@ -51,7 +51,7 @@ export function Topline({ label, live, className = 'landscape-topline', liveClas
   return (
     <div className={className}>
       <span>{label}</span>
-      <span className={liveClass}><i /> {live}</span>
+      {live && <span className={liveClass}><i /> {live}</span>}
     </div>
   );
 }

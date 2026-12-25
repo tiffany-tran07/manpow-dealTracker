@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { isLive, isWaiting, rankToday, stages } from '@/lib/logic.js';
 import { plural } from '@/lib/format.js';
 import DealRow from '../DealRow.js';
@@ -20,23 +20,12 @@ const STATUS_FILTERS = [
   ['closed', 'Closed']
 ];
 
-export default function DealsView({ deals, today, query, setQuery, mode, setMode, preset, onOpen, onNewLead, editable }) {
+export default function DealsView({ deals, today, query, setQuery, mode, setMode, onOpen, onNewLead, editable }) {
   const [status, setStatus] = useState('all');
   const [stage, setStage] = useState('all');
   const [dateField, setDateField] = useState('nextStepDate');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-
-  // Today's "Later closings" link sets a closing-date filter here.
-  useEffect(() => {
-    if (!preset) return;
-    setStatus('all');
-    setStage('all');
-    setDateField(preset.dateField || 'closingDate');
-    setFrom(preset.from || '');
-    setTo(preset.to || '');
-    if (query) setQuery('');
-  }, [preset, query, setQuery]);
 
   const dateActive = Boolean(from || to);
   const needle = query.trim().toLowerCase();

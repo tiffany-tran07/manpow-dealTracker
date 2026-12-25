@@ -2,7 +2,10 @@ import { attentionReasons, dealValue, isLive, liveStages, nextStepText, totalVal
 import { formatCurrency, plural, shortDate } from '@/lib/format.js';
 import { ContactDot, EmptyState, Topline } from '../ui.js';
 
-// Deals grouped into stage rows, followed by Closed and Fell through totals.
+// Class that gives a stage its colour, shared by the banner and the columns.
+const stageClass = (stage) => `stage-tone-${stage.toLowerCase().replace(/\s+/g, '-')}`;
+
+// Deals grouped into stage columns (stacked on small screens), followed by Closed and Fell through totals.
 // Deal count leads; money is quiet secondary text for the agent.
 export default function ByStageView({ deals, today, onOpen }) {
   const active = deals.filter(isLive);
@@ -10,15 +13,16 @@ export default function ByStageView({ deals, today, onOpen }) {
     <>
       <ByStageBanner deals={active} />
 
+      <div className="stages-heading">
+        <h2>Stages</h2>
+      </div>
       <div className="pipeline-grid">
         {liveStages.map((item) => {
           const cards = active.filter((deal) => deal.stage === item);
           return (
-            <section className="pipeline-column" key={item}>
+            <section className={`pipeline-column ${stageClass(item)}`} key={item}>
               <div className="column-head">
                 <span className="column-title">{item}</span>
-                <span className="column-count" aria-label={`${cards.length} ${plural(cards.length, 'deal')}`}><b>{cards.length}</b></span>
-                <span className="column-value">{formatCurrency(totalValue(cards))}</span>
               </div>
               <div className="pipeline-cards">
                 {cards.length
@@ -34,7 +38,7 @@ export default function ByStageView({ deals, today, onOpen }) {
         {['Closed', 'Fell through'].map((item) => {
           const ended = deals.filter((deal) => deal.stage === item);
           return (
-            <section className="panel" key={item}>
+            <section className={`panel stage-outcome ${stageClass(item)}`} key={item}>
               <div className="section-head"><h2>{item}</h2><span className="deal-value">{formatCurrency(totalValue(ended))}</span></div>
               <div className="subhead">{ended.length} {item === 'Closed' ? 'completed' : 'ended'} {plural(ended.length, 'deal')}</div>
             </section>
@@ -59,7 +63,6 @@ function StageCard({ deal, today, onOpen }) {
 }
 
 function ByStageBanner({ deals }) {
-  const max = Math.max(1, ...liveStages.map((stage) => totalValue(deals.filter((deal) => deal.stage === stage))));
   return (
     <section className="landscape-panel pipeline-landscape" aria-label="Deals by stage at a glance">
       <Topline label="PORCHLIGHT / DEALS BY STAGE" live="ACTIVE DEALS" />
@@ -70,19 +73,6 @@ function ByStageBanner({ deals }) {
           <p>{formatCurrency(totalValue(deals))} total value</p>
         </div>
         <div className="landscape-index">01—05<span>ACTIVE STAGES</span></div>
-      </div>
-      <div className="stage-terrain">
-        {liveStages.map((stage, index) => {
-          const group = deals.filter((deal) => deal.stage === stage);
-          const amount = totalValue(group);
-          return (
-            <div className="terrain-stage" key={stage}>
-              <div className="terrain-meta"><span>0{index + 1} / {stage}</span><b>{group.length}</b></div>
-              <div className="terrain-track"><span style={{ width: `${amount ? Math.max(8, (amount / max) * 100) : 0}%` }} /></div>
-              <small>{formatCurrency(amount)}</small>
-            </div>
-          );
-        })}
       </div>
     </section>
   );

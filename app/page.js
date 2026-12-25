@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { apiRequest } from '@/lib/api-client.js';
-import { addDays, localDate } from '@/lib/format.js';
+import { localDate } from '@/lib/format.js';
 import { missingContactInfo } from '@/lib/logic.js';
 import { useDeals } from '@/lib/use-deals.js';
 import { useIntroAnimation } from '@/lib/use-intro-animation.js';
@@ -30,7 +30,6 @@ export default function Page() {
   const [toast, setToast] = useState('');
   const [newLeadOpen, setNewLeadOpen] = useState(false);
   const [dealsMode, setDealsMode] = useState('stage');
-  const [dealsPreset, setDealsPreset] = useState(null);
   const { deals, updateDeal, updateContact, createDeal } = useDeals(session?.id, { onError: setToast, onUnauthorized: () => setSession(null) });
 
   const userName = session?.name;
@@ -53,7 +52,6 @@ export default function Page() {
   const resetView = () => {
     setView('overview');
     setDealsMode('stage');
-    setDealsPreset(null);
     setQuery('');
     setSelectedId(null);
     setSelectedContact(null);
@@ -71,15 +69,6 @@ export default function Page() {
   const navigate = (item) => {
     setView(item);
     setQuery('');
-    setDealsPreset(null);
-    window.scrollTo(0, 0);
-  };
-
-  const openLaterClosings = () => {
-    setDealsMode('list');
-    setQuery('');
-    setDealsPreset({ dateField: 'closingDate', from: addDays(today, 8), to: '', nonce: Date.now() });
-    setView('deals');
     window.scrollTo(0, 0);
   };
 
@@ -130,7 +119,6 @@ export default function Page() {
         setQuery={setQuery}
         mode={dealsMode}
         setMode={setDealsMode}
-        preset={dealsPreset}
         onNewLead={openNewLead}
         editable={editable}
       />
@@ -147,7 +135,6 @@ export default function Page() {
         userName={userName}
         accountId={session.id}
         detailOpen={Boolean(selectedDeal)}
-        onLaterClosings={openLaterClosings}
       />
     );
   }
