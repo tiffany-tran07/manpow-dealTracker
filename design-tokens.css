@@ -1,0 +1,23 @@
+:root {
+  --bg: #f5f3ed;
+  --rail: #ebe9e1;
+  --surface: #fffdf8;
+  --surface-hover: #f0eee7;
+  --drawer: #f8f6f0;
+  --line: #d9ddd4;
+  --input-line: #aeb8ad;
+  --ink: #233129;
+  --muted: #6b776e;
+  --accent: #c88a4a;
+  --warn: #8b6c35;
+  --danger: #a34f4b;
+  --info: #477c73;
+  --ok: #477457;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius: 8px;
+}

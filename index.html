@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Porchlight — Agent Deal Pipeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">◐</span><span>porchlight</span></div>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav id="nav" class="nav-list">
+        <button class="nav-item active" data-view="today"><span>◷</span> Today <b id="today-count">0</b></button>
+        <button class="nav-item" data-view="pipeline"><span>▥</span> Pipeline</button>
+        <button class="nav-item" data-view="agents" hidden><span>◉</span> Agents</button>
+        <button class="nav-item" data-view="contacts"><span>◎</span> Contacts</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="workspace-label">DEMO ACCOUNT</div>
+        <div class="user-switcher">
+          <span id="avatar" class="avatar">D</span>
+          <select id="role-select" aria-label="Choose demo account">
+            <option value="Daniel">Daniel — Agent</option>
+            <option value="Ida">Ida — Agent</option>
+            <option value="Priya">Priya — Manager</option>
+          </select>
+        </div>
+        <div class="role-note" id="role-note">You see and edit your own deals.</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">◐</span> porchlight</div>
+        <div class="topbar-actions"><label class="mobile-role-label"><select id="mobile-role-select" aria-label="Choose demo account on mobile"><option value="Daniel">Daniel</option><option value="Ida">Ida</option><option value="Priya">Priya</option></select></label><button class="icon-btn" title="Notifications">♢</button></div>
+      </header>
+      <section class="page" id="page"></section>
+    </main>
+  </div>
+  <div id="modal-root"></div>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
