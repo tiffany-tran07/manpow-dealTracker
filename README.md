@@ -12,6 +12,16 @@ A deal pipeline tracker for real estate agents, built for [Track 2: Agent Deal P
 - Synthetic homeowner and investor contacts, seeded from `data/properties.json` on first start.
 - Priya's agent roster with each agent's live deals, stuck deals, overdue next steps, and workload status.
 
+## Demo accounts
+
+| Account | Role | Email | Password |
+| --- | --- | --- | --- |
+| Daniel | Agent | `daniel@porchlight.demo` | `porchlight-daniel` |
+| Ida | Agent | `ida@porchlight.demo` | `porchlight-ida` |
+| Priya | Manager (read-only) | `priya@porchlight.demo` | `porchlight-priya` |
+
+The login screen lists these accounts; click one to fill in its details. Use **Sign out** at the bottom of the sidebar (top bar on small screens) to switch accounts.
+
 ## Run locally
 
 Requires Node.js 22.5 or newer (the backend uses the built-in `node:sqlite` module).
@@ -32,23 +42,41 @@ npm run build
 npm start
 ```
 
-Run the logic tests with:
+Run the tests with:
 
 ```bash
 npm test
 ```
 
-The dashboard UI lives in the Next.js App Router under [`app/`](app/), and the backend lives under [`app/api/`](app/api/) with its server code in [`lib/server/`](lib/server/).
+## Project structure
+
+```
+app/                  Next.js App Router: page shell, global CSS, API routes
+  api/deals/          GET/POST /api/deals, GET/PATCH /api/deals/:id
+components/           React UI
+  views/              One file per screen (Overview, Deals, Pipeline, Manager, Agents, Homes, Contacts)
+  drawers/            Deal drawer and New lead drawer
+lib/
+  logic.js            Deal rules: stages, stale limits, Today order, stage moves (the only copy)
+  format.js           Date and currency helpers
+  demo-data.js        Demo accounts and synthetic contacts
+  api-client.js, use-deals.js, use-intro-animation.js   Browser-side helpers
+  server/             SQLite schema and seed, request handling, permissions
+public/               Static landing page (/landing.html) and shared color tokens
+data/properties.json  Seed properties
+tests/                Rule and backend tests (node:test)
+```
 
 ## Backend
 
 - On first start the server creates `data/dealflow.db` (ignored by git) and seeds 30 synthetic deals from `data/properties.json`. Set `DEALFLOW_DB_PATH` to use another file.
-- Demo identity comes from the `x-demo-user` request header (`Daniel`, `Ida`, or `Priya`). The UI sends the current demo account. Unknown users get 401.
+- Sign in at `/` with email and password. `POST /api/session` checks the password against a scrypt hash in the `users` table and sets a signed, HTTP-only session cookie (7 days). `GET /api/session` returns the signed-in user; `DELETE /api/session` signs out. Every deals request is identified by that cookie; requests without a valid session get 401.
+- Set `SESSION_SECRET` in production. Without it the server makes a random secret at startup, so a restart signs everyone out.
 - `GET /api/deals` returns only the caller's deals for agents, and all deals for Priya. `POST /api/deals` creates a lead for an agent.
 - `GET /api/deals/:id` returns one visible deal. `PATCH /api/deals/:id` takes `{ "action": ... }`:
   - `next-step`, `details`, `log-contact`, `move-stage`, `hold`, `remove-hold`, `close`
 - The server checks permissions and workflow rules on every request. Priya is read-only. Agents edit only their own deals. Backward moves and fall-through need a reason. A stage move needs a saved next-step date. Closed deals are read-only. Notes are created on the server with author, stage, type, and timestamp.
-- Stage transition rules come from [`logic.js`](logic.js), which the API imports.
+- All deal rules come from [`lib/logic.js`](lib/logic.js), which the UI, the API, and the database seed import.
 - Tests: `tests/logic.test.js` covers the deal rules, and `tests/backend.test.js` covers permissions, seeding, actions, and validation against an in-memory database.
 
 ## Core rules
@@ -60,4 +88,4 @@ The dashboard UI lives in the Next.js App Router under [`app/`](app/), and the b
 
 ## Known limitations
 
-Persistence uses a local SQLite file, so it works on one server and is not shared between separate deployments or durable on serverless hosting. For deployment, move the store to a hosted Postgres database and set `DATABASE_URL`, or run the app on a host with a persistent disk. Authentication is a demo user header, not real login. Ida has an account entry point but no seeded deals yet, matching the handoff's decision to generate her data later. Message sync, photos, configurable stale limits, and follow-up drafting are deferred.
+Persistence uses a local SQLite file, so it works on one server and is not shared between separate deployments or durable on serverless hosting. For deployment, move the store to a hosted Postgres database and set `DATABASE_URL`, or run the app on a host with a persistent disk. Sign-in uses fixed demo passwords shown on the login screen; there is no sign-up, password reset, or rate limiting. Ida has an account entry point but no seeded deals yet, matching the handoff's decision to generate her data later. Message sync, photos, configurable stale limits, and follow-up drafting are deferred.

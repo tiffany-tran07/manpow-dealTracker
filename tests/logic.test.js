@@ -1,6 +1,6 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const logic = require('../logic.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as logic from '../lib/logic.js';
 
 const base = { stage: 'Evaluating', createdAt: '2026-12-01', lastHomeownerContact: '2026-12-20', nextStepDate: '2026-12-26', list_price: 100000, ownerId: 'daniel' };
 

@@ -1,3 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap');
-@import url('../design-tokens.css');
+@import url('../public/tokens.css');
 @import url('./porchlight.css');
+@import url('./auth.css');

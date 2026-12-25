@@ -1,13 +1,16 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const logic = require('../logic.js');
-const dbc = require('../lib/server/db.js');
-const service = require('../lib/server/service.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as logic from '../lib/logic.js';
+import * as dbc from '../lib/server/db.js';
+import { USERS, DEMO_PASSWORDS } from '../lib/demo-data.js';
+import * as auth from '../lib/server/auth.js';
+import { localDate, addDays } from '../lib/format.js';
+import * as service from '../lib/server/service.js';
 
-const today = dbc.localDate();
-const daniel = dbc.USERS.find((user) => user.id === 'daniel');
-const ida = dbc.USERS.find((user) => user.id === 'ida');
-const priya = dbc.USERS.find((user) => user.id === 'priya');
+const today = localDate();
+const daniel = USERS.find((user) => user.id === 'daniel');
+const ida = USERS.find((user) => user.id === 'ida');
+const priya = USERS.find((user) => user.id === 'priya');
 
 const fresh = () => dbc.openDb(':memory:');
 const hasStatus = (status, pattern) => (error) => error.status === status && pattern.test(error.message);
@@ -74,7 +77,7 @@ test('logging homeowner contact resets the stale clock', () => {
 
 test('hold pauses stale warnings and remove-hold clears it', () => {
   const db = fresh();
-  const until = dbc.addDays(today, 3);
+  const until = addDays(today, 3);
   assert.throws(() => service.applyDealAction(db, daniel, 'P019', { action: 'hold', holdUntil: 'not-a-date' }, today), hasStatus(400, /hold return date/));
   const held = service.applyDealAction(db, daniel, 'P019', { action: 'hold', holdUntil: until, reason: 'Waiting on appraisal' }, today);
   assert.equal(held.holdUntil, until);
@@ -113,8 +116,29 @@ test('details update validates numbers and dates', () => {
   db.close();
 });
 
-test('request identity maps demo users and rejects unknown users', () => {
-  const request = new Request('http://localhost/api/deals', { headers: { 'x-demo-user': 'Daniel' } });
-  assert.equal(service.userFromRequest(request).id, 'daniel');
-  assert.throws(() => service.userFromRequest(new Request('http://localhost/api/deals')), hasStatus(401, /demo user/));
+test('demo users sign in with email and password', () => {
+  const db = fresh();
+  for (const user of USERS) {
+    const signedIn = service.signIn(db, { email: user.email, password: DEMO_PASSWORDS[user.id] });
+    assert.equal(signedIn.id, user.id);
+    assert.equal(signedIn.role, user.role);
+  }
+  assert.equal(service.signIn(db, { email: ' DANIEL@porchlight.demo ', password: DEMO_PASSWORDS.daniel }).id, 'daniel');
+  assert.throws(() => service.signIn(db, { email: 'daniel@porchlight.demo', password: DEMO_PASSWORDS.ida }), hasStatus(401, /incorrect/));
+  assert.throws(() => service.signIn(db, { email: 'nobody@porchlight.demo', password: 'x' }), hasStatus(401, /incorrect/));
+  assert.throws(() => service.signIn(db, { email: '', password: '' }), hasStatus(400, /email and password/));
+  const stored = db.prepare('SELECT password_hash FROM users WHERE id = ?').get('daniel').password_hash;
+  assert.ok(stored.startsWith('scrypt:') && !stored.includes(DEMO_PASSWORDS.daniel));
+  db.close();
+});
+
+test('requests are identified by a signed session cookie', () => {
+  const db = fresh();
+  const withCookie = (value) => new Request('http://localhost/api/deals', { headers: { cookie: `other=1; porchlight_session=${value}` } });
+  assert.equal(service.userFromRequest(db, withCookie(auth.createSessionToken('priya'))).id, 'priya');
+  const [, expires, signature] = auth.createSessionToken('daniel').split('.');
+  assert.throws(() => service.userFromRequest(db, withCookie(`priya.${expires}.${signature}`)), hasStatus(401, /sign in/));
+  assert.throws(() => service.userFromRequest(db, withCookie(auth.createSessionToken('daniel', Date.now() - 8 * 86400000))), hasStatus(401, /sign in/));
+  assert.throws(() => service.userFromRequest(db, new Request('http://localhost/api/deals', { headers: { 'x-demo-user': 'Daniel' } })), hasStatus(401, /sign in/));
+  db.close();
 });
