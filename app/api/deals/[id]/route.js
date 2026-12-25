@@ -7,9 +7,10 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request, { params }) {
   try {
-    const user = service.userFromRequest(getDb(), request);
+    const db = getDb();
+    const user = service.userFromRequest(db, request);
     const { id } = await params;
-    const deal = service.getDealForUser(getDb(), user, id);
+    const deal = service.getDealForUser(db, user, id);
     return Response.json({ deal });
   } catch (error) {
     return errorResponse(error);
@@ -18,11 +19,12 @@ export async function GET(request, { params }) {
 
 export async function PATCH(request, { params }) {
   try {
-    const user = service.userFromRequest(getDb(), request);
+    const db = getDb();
+    const user = service.userFromRequest(db, request);
     const { id } = await params;
     const body = await readJson(request);
     if (!body) return Response.json({ error: 'Send valid JSON.' }, { status: 400 });
-    const deal = service.applyDealAction(getDb(), user, id, body);
+    const deal = service.applyDealAction(db, user, id, body);
     return Response.json({ deal });
   } catch (error) {
     return errorResponse(error);

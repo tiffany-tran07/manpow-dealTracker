@@ -7,8 +7,9 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
   try {
-    const user = service.userFromRequest(getDb(), request);
-    const deals = service.listDealsForUser(getDb(), user);
+    const db = getDb();
+    const user = service.userFromRequest(db, request);
+    const deals = service.listDealsForUser(db, user);
     return Response.json({ user, deals });
   } catch (error) {
     return errorResponse(error);
@@ -17,10 +18,11 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
-    const user = service.userFromRequest(getDb(), request);
+    const db = getDb();
+    const user = service.userFromRequest(db, request);
     const body = await readJson(request);
     if (!body) return Response.json({ error: 'Send valid JSON.' }, { status: 400 });
-    const deal = service.createDeal(getDb(), user, body);
+    const deal = service.createDeal(db, user, body);
     return Response.json({ deal }, { status: 201 });
   } catch (error) {
     return errorResponse(error);

@@ -29,9 +29,12 @@ export default function LoginScreen({ initialEmail = '', onSignedIn }) {
   return (
     <main className="login-page">
       <section className="login-card" aria-labelledby="login-title">
-        <div className="brand login-brand"><span className="brand-mark">◐</span><span>porchlight</span></div>
+        <div className="brand login-brand">
+          <span className="brand-mark" aria-hidden="true">◐</span>
+          <span>porchlight</span>
+        </div>
         <h1 id="login-title">Sign in</h1>
-        <p className="subhead">Keep every deal moving.</p>
+        <p className="subhead">Sign in to see your deals.</p>
 
         <form className="login-form" onSubmit={submit}>
           <label>Email<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required autoFocus /></label>
@@ -41,12 +44,12 @@ export default function LoginScreen({ initialEmail = '', onSignedIn }) {
         </form>
 
         <div className="login-demo">
-          <div className="workspace-label">DEMO ACCOUNTS</div>
+          <div className="workspace-label">Demo accounts</div>
           {USERS.map((user) => (
             <button type="button" className="login-demo-row" key={user.id} onClick={() => fill(user)}>
               <span className="mini-avatar">{user.initials}</span>
               <span><strong>{user.name} · {user.role}</strong><small>{user.email} / {DEMO_PASSWORDS[user.id]}</small></span>
-              <span className="login-demo-use">Use</span>
+              <span className="login-demo-use">Fill</span>
             </button>
           ))}
         </div>

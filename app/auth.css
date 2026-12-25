@@ -1,6 +1,5 @@
-/* Sign-in screen and the signed-in account / sign-out controls. Uses the shared tokens. */
 .login-page { min-height: 100vh; display: grid; place-items: center; padding: var(--space-6) var(--space-4); background: var(--bg); }
-.login-card { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-8) var(--space-6); }
+.login-card { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-8) var(--space-6); box-shadow: none; }
 .login-brand { color: var(--ink); margin-bottom: var(--space-6); }
 .login-card h1 { font-size: 28px; }
 .login-card > .subhead { margin: var(--space-1) 0 var(--space-6); }
@@ -10,7 +9,7 @@
 .login-form .button { width: 100%; padding: 12px 16px; }
 .login-form .button:disabled { opacity: .7; cursor: progress; }
 .login-demo { margin-top: var(--space-8); border-top: 1px solid var(--line); padding-top: var(--space-4); }
-.login-demo .workspace-label { margin: 0 0 var(--space-2); color: var(--muted); }
+.login-demo .workspace-label { margin: 0 0 var(--space-2); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .login-demo-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; padding: var(--space-2); border: 0; border-radius: var(--radius); background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
 .login-demo-row:hover { background: var(--surface-hover); }
 .login-demo-row .mini-avatar { width: 28px; height: 28px; border-radius: 6px; color: #fffaf0; }
@@ -18,19 +17,3 @@
 .login-demo-row small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .login-demo-use { color: var(--accent); font-weight: 600; font-size: 12px; }
 .login-loading { min-height: 100vh; display: grid; place-items: center; color: var(--muted); }
-
-.account-card { display: flex; align-items: center; gap: 8px; background: #2b483b; border: 1px solid #476555; border-radius: 7px; padding: 7px; }
-.account-copy { display: grid; min-width: 0; }
-.account-copy strong { color: #f5f1e8; font-size: 12px; font-weight: 600; }
-.account-copy small { color: #aab8ac; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sign-out { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 12px; padding: 7px 12px; background: transparent; border: 1px solid #476555; border-radius: 7px; color: #b7c2b8; font-size: 12px; font-weight: 600; cursor: pointer; }
-.sign-out:hover { background: #2b483b; color: #fffaf0; }
-.sign-out span { flex: none; width: 20px; font-size: 15px; line-height: 1; text-align: center; }
-.sign-out b { font-weight: 600; }
-.sidebar.collapsed .account-card { justify-content: center; padding: 5px 0; border-color: transparent; background: transparent; }
-.sidebar.collapsed .account-copy, .sidebar.collapsed .sign-out b { display: none; }
-.sidebar.collapsed .sign-out { justify-content: center; padding: 7px 0; }
-.topbar-user { color: var(--muted); font-size: 12px; font-weight: 600; }
-.topbar-sign-out { width: auto; margin: 0; border-color: var(--input-line); color: var(--ink); }
-.topbar-sign-out:hover { background: var(--surface-hover); color: var(--ink); }
-.topbar-actions { display: flex; align-items: center; gap: 10px; }

@@ -8,8 +8,9 @@ A deal pipeline tracker for real estate agents, built for [Track 2: Agent Deal P
 - Today queue ranked by closing date, overdue next steps, missing or due-today next steps, then stale deals.
 - Pipeline view across New lead, Evaluating, Offer made, Negotiating, and Under contract, with Closed and Fell through totals.
 - Deal detail history, stage moves with reasons, homeowner-contact notes, dated next steps, and on-hold dates.
+- Notes can be typed, dictated with speech-to-text, or attached with a camera photo. Photos are compressed and saved with the note.
 - Server persistence through Next.js API routes and a SQLite database; refreshing the page or opening another browser keeps changes.
-- Synthetic homeowner and investor contacts, seeded from `data/properties.json` on first start.
+- Homeowner and investor names on each deal open contact details and related deals. Phone and email can be added to a deal.
 - Priya's agent roster with each agent's live deals, stuck deals, overdue next steps, and workload status.
 
 ## Demo accounts
@@ -20,7 +21,7 @@ A deal pipeline tracker for real estate agents, built for [Track 2: Agent Deal P
 | Ida | Agent | `ida@porchlight.demo` | `porchlight-ida` |
 | Priya | Manager (read-only) | `priya@porchlight.demo` | `porchlight-priya` |
 
-The login screen lists these accounts; click one to fill in its details. Use **Sign out** at the bottom of the sidebar (top bar on small screens) to switch accounts.
+The login screen lists these accounts; click one to fill in its details. Use **Sign out** in the top bar to switch accounts.
 
 ## Run locally
 
@@ -42,6 +43,8 @@ npm run build
 npm start
 ```
 
+The production build goes to `.next-build`, not `.next`. You can run it while `npm run dev` is running without breaking the dev server.
+
 Run the tests with:
 
 ```bash
@@ -54,8 +57,8 @@ npm test
 app/                  Next.js App Router: page shell, global CSS, API routes
   api/deals/          GET/POST /api/deals, GET/PATCH /api/deals/:id
 components/           React UI
-  views/              One file per screen (Overview, Deals, Pipeline, Manager, Agents, Homes, Contacts)
-  drawers/            Deal drawer and New lead drawer
+  views/              One file per screen (Overview, Deals, Pipeline, Manager, Agents, Homes)
+  drawers/            Deal, contact, and New lead drawers
 lib/
   logic.js            Deal rules: stages, stale limits, Today order, stage moves (the only copy)
   format.js           Date and currency helpers
@@ -88,4 +91,4 @@ tests/                Rule and backend tests (node:test)
 
 ## Known limitations
 
-Persistence uses a local SQLite file, so it works on one server and is not shared between separate deployments or durable on serverless hosting. For deployment, move the store to a hosted Postgres database and set `DATABASE_URL`, or run the app on a host with a persistent disk. Sign-in uses fixed demo passwords shown on the login screen; there is no sign-up, password reset, or rate limiting. Ida has an account entry point but no seeded deals yet, matching the handoff's decision to generate her data later. Message sync, photos, configurable stale limits, and follow-up drafting are deferred.
+Persistence uses a local SQLite file, so it works on one server and is not shared between separate deployments or durable on serverless hosting. For deployment, move the store to a hosted Postgres database and set `DATABASE_URL`, or run the app on a host with a persistent disk. Sign-in uses fixed demo passwords shown on the login screen; there is no sign-up, password reset, or rate limiting. Ida has an account entry point but no seeded deals yet, matching the handoff's decision to generate her data later. Voice-to-text uses the browser SpeechRecognition API, which works best in Chrome and Edge and may need an internet connection. Note photos are compressed JPEG images stored in the local SQLite file. Message sync, configurable stale limits, and follow-up drafting are deferred.

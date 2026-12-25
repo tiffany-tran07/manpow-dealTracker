@@ -19,9 +19,9 @@ export default function HomesView({ deals, onOpen }) {
 
   return (
     <>
-      <PageHead kicker="Homes" title="Properties" sub={`${visible.length} ${visible.length === 1 ? 'home' : 'homes'} · linked to your deals`} />
+      <PageHead title="Properties" sub={`${visible.length} of ${properties.length} shown`} />
       <div className="home-filters">
-        <SearchInput value={search} onChange={setSearch} label="Search homes" placeholder="Search address or city" />
+        <SearchInput value={search} onChange={setSearch} label="Search properties" placeholder="Search address or city" />
         <label>Type<select value={type} onChange={(event) => setType(event.target.value)}><option value="all">All types</option>{TYPES.map((item) => <option key={item}>{item}</option>)}</select></label>
         <label>City<select value={city} onChange={(event) => setCity(event.target.value)}><option value="all">All cities</option>{CITIES.map((item) => <option key={item}>{item}</option>)}</select></label>
       </div>
@@ -35,12 +35,12 @@ export default function HomesView({ deals, onOpen }) {
               <span>{home.property_type} · {home.beds} bd</span>
               <span>{formatCurrency(home.list_price)}</span>
               {linked
-                ? <button className="home-link" onClick={() => onOpen(linked.id)}>{linked.homeowner} · {linked.stage} →</button>
-                : <span className="no-link">No visible deal</span>}
+                ? <button className="home-link" onClick={() => onOpen(linked.id)}>{linked.homeowner} · {linked.stage}</button>
+                : <span className="no-link">Not linked</span>}
             </div>
           );
         })}
-        {!visible.length && <EmptyState>No homes match those filters.</EmptyState>}
+        {!visible.length && <EmptyState>No matches.</EmptyState>}
       </div>
     </>
   );

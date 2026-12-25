@@ -75,6 +75,75 @@ test('logging homeowner contact resets the stale clock', () => {
   db.close();
 });
 
+test('contact details persist on deals and validate email', () => {
+  const db = fresh();
+  const created = service.createDeal(db, daniel, {
+    homeowner: 'Alex Morgan',
+    homeownerPhone: '(555) 010-1234',
+    homeownerEmail: 'alex@example.com'
+  }, today);
+  assert.equal(created.homeownerPhone, '(555) 010-1234');
+  assert.equal(created.homeownerEmail, 'alex@example.com');
+  assert.throws(() => service.applyDealAction(db, daniel, created.id, { action: 'details', investorEmail: 'invalid' }, today), hasStatus(400, /contact email/));
+  const changed = service.applyDealAction(db, daniel, created.id, {
+    action: 'details', investor: 'Cedar Street Capital', investorPhone: '555-0200', investorEmail: 'deals@cedar.example'
+  }, today);
+  assert.equal(changed.investorPhone, '555-0200');
+  assert.equal(changed.investorEmail, 'deals@cedar.example');
+  assert.equal(service.listDealsForUser(db, daniel).find((deal) => deal.id === created.id).homeownerEmail, 'alex@example.com');
+  db.close();
+});
+
+test('waiting for a response takes a move off the list until the person replies', () => {
+  const db = fresh();
+  const waiting = service.applyDealAction(db, daniel, 'P019', { action: 'wait-for-response', waitingCheckBack: addDays(today, 3) }, today);
+  assert.equal(waiting.waitingSince, today);
+  assert.equal(waiting.waitingCheckBack, addDays(today, 3));
+  assert.match(waiting.notes.at(-1).body, /Waiting on/);
+  assert.equal(logic.isOverdue(waiting, addDays(today, 3)), false);
+  const back = service.applyDealAction(db, daniel, 'P019', { action: 'response-received' }, today);
+  assert.equal(back.waitingSince, null);
+  assert.equal(back.waitingCheckBack, null);
+  assert.match(back.notes.at(-1).body, /responded/);
+  assert.throws(() => service.applyDealAction(db, daniel, 'P023', { action: 'wait-for-response' }, today), hasStatus(400, /closed/));
+  db.close();
+});
+
+test('notes save date, time, author and stay in the right stage visit', () => {
+  const db = fresh();
+  const created = service.createDeal(db, daniel, { homeowner: 'Visit Test', nextStepDate: today }, today);
+  service.applyDealAction(db, daniel, created.id, { action: 'move-stage', stage: 'Evaluating' }, today);
+  service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: 'First evaluating note.' }, today);
+  service.applyDealAction(db, daniel, created.id, { action: 'move-stage', stage: 'Offer made' }, today);
+  service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: 'First offer note.' }, today);
+  service.applyDealAction(db, daniel, created.id, { action: 'move-stage', stage: 'Evaluating', reason: 'Seller countered' }, today);
+  service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: 'Second evaluating note.' }, today);
+  service.applyDealAction(db, daniel, created.id, { action: 'move-stage', stage: 'Offer made' }, today);
+  service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: 'Second offer note.' }, today);
+  const deal = service.getDealForUser(db, daniel, created.id);
+  const saved = deal.notes.find((note) => note.body === 'Second offer note.');
+  assert.equal(saved.author, 'Daniel');
+  assert.equal(saved.stage, 'Offer made');
+  assert.match(saved.createdAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
+  const visits = logic.buildStageVisits(deal);
+  assert.deepEqual(visits.map((visit) => `${visit.stage} ${visit.repeatLabel}`), ['New lead 1st time', 'Evaluating 1st time', 'Offer made 1st time', 'Evaluating 2nd time', 'Offer made 2nd time']);
+  const notesByVisit = visits.map((visit) => visit.entries.filter((entry) => entry.type === 'note').map((entry) => entry.body));
+  assert.deepEqual(notesByVisit, [[], ['First evaluating note.'], ['First offer note.'], ['Second evaluating note.'], ['Second offer note.']]);
+  assert.equal(visits[3].reason, 'Seller countered');
+  assert.equal(visits[4].isCurrent, true);
+  assert.throws(() => service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: '   ' }, today), hasStatus(400, /Write a note/));
+  assert.throws(() => service.applyDealAction(db, priya, created.id, { action: 'add-note', note: 'No access' }, today), hasStatus(403, /read-only/));
+  db.close();
+});
+
+test('seeded deals include contact info and flag the ones without it', () => {
+  const db = fresh();
+  const deals = service.listDealsForUser(db, daniel);
+  assert.equal(logic.missingContactInfo(deals.find((deal) => deal.id === 'P001')), true);
+  assert.equal(logic.missingContactInfo(deals.find((deal) => deal.id === 'P002')), false);
+  db.close();
+});
+
 test('hold pauses stale warnings and remove-hold clears it', () => {
   const db = fresh();
   const until = addDays(today, 3);
@@ -140,5 +209,20 @@ test('requests are identified by a signed session cookie', () => {
   assert.throws(() => service.userFromRequest(db, withCookie(`priya.${expires}.${signature}`)), hasStatus(401, /sign in/));
   assert.throws(() => service.userFromRequest(db, withCookie(auth.createSessionToken('daniel', Date.now() - 8 * 86400000))), hasStatus(401, /sign in/));
   assert.throws(() => service.userFromRequest(db, new Request('http://localhost/api/deals', { headers: { 'x-demo-user': 'Daniel' } })), hasStatus(401, /sign in/));
+  db.close();
+});
+
+test('notes can include a camera photo and reject invalid images', () => {
+  const db = fresh();
+  const created = service.createDeal(db, daniel, { homeowner: 'Photo Test' }, today);
+  const image = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2w==';
+  const photoNote = service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: '', image }, today);
+  assert.equal(photoNote.notes.at(-1).image, image);
+  assert.equal(photoNote.notes.at(-1).body, '');
+  const both = service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: 'Roof damage', image }, today);
+  assert.equal(both.notes.at(-1).body, 'Roof damage');
+  assert.equal(both.notes.at(-1).image, image);
+  assert.throws(() => service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: 'Bad photo', image: 'https://example.com/a.jpg' }, today), hasStatus(400, /valid image/));
+  assert.throws(() => service.applyDealAction(db, daniel, created.id, { action: 'add-note', note: 'Huge photo', image: `data:image/jpeg;base64,${'A'.repeat(6_000_001)}` }, today), hasStatus(400, /too large/));
   db.close();
 });
