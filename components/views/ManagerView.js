@@ -29,16 +29,10 @@ export default function ManagerView({ deals, today, onOpen, onOpenAgent }) {
               <strong>{AGENTS.length}</strong>
               <p>On your team</p>
             </div>
-            <div>
-              <span className="landscape-overline">ACTIVE DEALS</span>
-              <strong>{active.length}</strong>
-              <p>Across the team</p>
-            </div>
           </div>
         </div>
         <div className="manager-kpis">
           <div><b>{formatCurrency(activeValue)}</b><span>total active value</span></div>
-          <div><b>{stuck.length}</b><span>need intervention</span></div>
           <div><b>{overdue.length}</b><span>overdue next steps</span></div>
           <div><b>{deals.filter((deal) => deal.stage === 'Closed').length}</b><span>closed deals</span></div>
         </div>
