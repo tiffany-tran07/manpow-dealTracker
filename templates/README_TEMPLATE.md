@@ -2,7 +2,7 @@
 
 One sentence: a deal pipeline for real estate agents that prevents missed follow-ups and gives managers a clear view of every live deal.
 
-**Live URL:** 
+**Live URL:** https://manpow-dealtracker-production.up.railway.app/
 **Track:** [Track 2: Agent Deal Pipeline](https://github.com/manpow/intern-build-challenge/blob/main/tracks/02-agent-pipeline.md)
 **Video walkthrough:** 
 

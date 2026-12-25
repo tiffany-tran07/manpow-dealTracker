@@ -2,16 +2,33 @@
 
 A deal pipeline tracker for real estate agents, built for [Track 2: Agent Deal Pipeline](https://github.com/manpow/intern-build-challenge/blob/main/tracks/02-agent-pipeline.md) in the [Manpow Intern Build Challenge](https://github.com/manpow/intern-build-challenge).
 
+**Live app:** https://manpow-dealtracker-production.up.railway.app/ (sign in with a [demo account](#demo-accounts))
+**Video walkthrough:** TODO
+**Logs:** [Decision log](DECISION_LOG.md) · [AI log](AI_LOG.md)
+
+## The problem
+
+Daniel manages about 30 homeowner deals across spreadsheets, texts and sticky notes, so follow-ups slip, and his manager Priya cannot see status without asking. Porchlight shows Daniel what needs attention today and lets Priya read the pipeline and each deal's history herself.
+
+## Try the core flow
+
+1. Sign in as Daniel, close the morning brief and open an overdue deal.
+2. Log a homeowner contact with a note.
+3. Set the next step and its date.
+4. Move the deal to the next stage.
+5. Refresh, then sign in as Priya and open the same deal to see the change and its history.
+
 ## What is included
 
 - Daniel and Ida each have seeded deal pipelines; Priya has a read-only manager view across both agents.
 - Today queue ranked by closing date, overdue next steps, missing or due-today next steps, then stale deals.
-- Pipeline view across New lead, Evaluating, Offer made, Negotiating, and Under contract, with Closed and Fell through totals.
+- Deals by stage across New lead, Evaluating, Offer made, Negotiating, and Under contract, with Closed and Fell through totals.
 - Deal detail history, stage moves with reasons, homeowner-contact notes, dated next steps, and on-hold dates.
 - Notes can be typed, dictated with speech-to-text, or attached with a camera photo. Photos are compressed and saved with the note.
 - Server persistence through Next.js API routes and a SQLite database; refreshing the page or opening another browser keeps changes.
 - Homeowner and investor names on each deal open contact details and related deals. Phone and email can be added to a deal.
-- Priya's agent roster with each agent's live deals, stuck deals, overdue next steps, and workload status.
+- Priya's manager screen: agent workload, stuck deals, an alert above 10 overdue next steps, and count, value and average days by stage.
+- An Agents screen for searching, filtering and sorting each agent's deals. Deal and property searches can be sorted too.
 
 ## Decisions
 
@@ -32,6 +49,10 @@ A deal pipeline tracker for real estate agents, built for [Track 2: Agent Deal P
 | Priya | Manager (read-only) | `priya@porchlight.demo` | `porchlight-priya` |
 
 The login screen lists these accounts; click one to fill in its details. Use **Sign out** in the top bar to switch accounts.
+
+## Architecture
+
+Next.js (App Router) with API routes, React, and SQLite through Node's `node:sqlite`, hosted on Railway with the database on a persistent volume. All deal rules are plain functions in `lib/logic.js`. The server checks each request: agents can change only their own deals, and Priya cannot change anything.
 
 ## Run locally
 
@@ -92,6 +113,14 @@ tests/                Rule and backend tests (node:test)
 - All deal rules come from [`lib/logic.js`](lib/logic.js), which the UI, the API, and the database seed import.
 - Tests: `tests/logic.test.js` covers the deal rules, and `tests/backend.test.js` covers permissions, seeding, actions, and validation against an in-memory database.
 
+## Deployment
+
+On Railway, mount a volume at `/data` and set these variables: `DEALFLOW_DB_PATH` (`/data/dealflow.db`), `SESSION_SECRET` and `RAILPACK_NODE_VERSION` (`24`).
+
+## AI usage
+
+See the [AI log](AI_LOG.md).
+
 ## Core rules
 
 - Stale thresholds are 2 days for New lead, 5 for Evaluating, 3 for Offer made, 3 for Negotiating, and 7 for Under contract.
@@ -101,4 +130,4 @@ tests/                Rule and backend tests (node:test)
 
 ## Known limitations
 
-Persistence uses a local SQLite file, so it works on one server and is not shared between separate deployments or durable on serverless hosting. To deploy, run the app on a host with a persistent disk and point `DEALFLOW_DB_PATH` at a file on that disk, so data survives redeploys. There is no hosted-database support yet. Sign-in uses fixed demo passwords shown on the login screen; there is no sign-up, password reset, or rate limiting. Voice-to-text uses the browser SpeechRecognition API, which works best in Chrome and Edge and may need an internet connection. Note photos are compressed JPEG images stored in the local SQLite file. Message sync, configurable stale limits, and follow-up drafting are deferred.
+Persistence uses a local SQLite file, so it works on one server and is not shared between separate deployments or durable on serverless hosting. To deploy, run the app on a host with a persistent disk and point `DEALFLOW_DB_PATH` at a file on that disk, so data survives redeploys. There is no hosted-database support yet. Sign-in uses fixed demo passwords shown on the login screen; there is no sign-up, password reset, or rate limiting. Voice-to-text uses the browser SpeechRecognition API, which works best in Chrome and Edge and may need an internet connection. Note photos are compressed JPEG images stored in the local SQLite file. Anyone with the public demo logins can change the live data. Seed dates are set when the database is first created, so demo deals grow more overdue over time. Message sync, configurable stale limits, and follow-up drafting are deferred.
