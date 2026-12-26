@@ -1,52 +1,73 @@
 # Decision Log
 
-## The user and the problem
+## The user and the problem, in my own words
 
-Daniel is an agent juggling about 30 homeowner deals across a spreadsheet, texts and sticky notes, so follow-ups slip. His manager Priya can't see where anything stands without asking. Success: Daniel knows his day in 30 seconds, and Priya stops asking for status updates.
+Daniel is a real-estate agent managing about 30 homeowner deals for investors. He uses spreadsheets, texts and sticky notes, so follow-ups slip and his manager, Priya, struggles to understand and keep track of his progress. Success means Daniel can quickly see what needs attention, understand a deal’s history, and complete the day’s most important work. It would also mean that Priya can understand the progress of any one of Daniel's deals without needing to consult him. Priya should also be able to quickly understand Daniel's current workload and where he is following behind.
 
-## Five decisions
+## Five decisions I made
 
-1. **Fit Daniel's workflow** (product). _Options:_ reshape how he works, or fit around it. _Why:_ a tool he has to adapt to is one he stops updating. The first release is deliberately small.
-2. **A short pipeline with explicit exceptions** (product). _Options:_ a stage for every situation, or five live stages plus back moves, fall-through, revival and On hold. _Why:_ damage, better offers and investor withdrawals need history, not more columns.
-3. **Rules in one file, enforced on the server** (technical). _Options:_ rules in each screen, or one shared `lib/logic.js` used by the UI, API and seed. _Why:_ the screen and the server cannot disagree, and the rules are testable.
-4. **SQLite** (technical). _Options:_ a hosted Postgres database, or SQLite through Node's built-in `node:sqlite`. _Why:_ real persistence with no extra service, which is enough for three demo users.
-5. **Railway with a persistent disk** (hosting). _Options:_ Vercel plus a hosted database, or Railway. _Why:_ Vercel has no persistent disk, so SQLite would have meant changing the database layer. Railway needed no code changes.
+1. **Decision:** Daily checklist that pops up upon first opening the application.
+   **Options:** Let agents enter the workspace immediately, or require them to review the most important deals on the checklist first.
+   **Why:** Agents should recognize urgent work before browsing or editing the rest of the app. It also gives agents the information they need to plan their schedule for today based on deadlines.
 
-## The questions for this track
+2. **Decision:** Make deal progression easy to understand at a glance with a stage-flow chart and notes beneath each stage.
+   **Options:** Show a deal's history as a text list or display the progression visually.
+   **Why:** Having a chart within each deal makes it easier to understand what happened at each stage and how the deal progressed. Tethering notes beneath each stage allows others to quickly understand the context of the progression, aiding in any further decision making.
 
-- **Stages and moves:** New lead → Evaluating → Offer made → Negotiating → Under contract → Closed. Offer made can skip to Under contract when the seller accepts. Back moves and fall-through need a reason. A fallen-through deal can be revived to New lead. Closed is final.
-- **Homeowner contact:** only logging contact with the homeowner resets the stale clock, because a note to yourself doesn't move the seller.
-- **Stale limits (days):** New lead 2, Evaluating 5, Offer made 3, Negotiating 3, Under contract 7. New leads cool fastest and open offers can't sit; evaluation and contract work take longer. These are starting values.
-- **Next step:** a stage move needs a dated next step, because a note alone doesn't say what happens next or when.
-- **On hold:** pauses stale warnings until the return date. Closing flags stay, since a closing date doesn't move because a deal is paused.
-- **Priya:** read-only, enforced by the server on every request (not by database rules). She sees each agent by name, not only totals, so she knows whom to help.
-- **Value:** the offer amount if there is one, otherwise list price. Closed and Fell through are totaled separately.
+3. **Decision:** Add homeowner contact information to deals.
+   **Options:** Allow agents to keep track of customer contact information on there own, or store all contact information within a homeowner profile.
+   **Why:** Adding contact information to the application means there's one less thing agents manually need to keep track of. It also gives managers the flexibility of personally contacting homeowners if something is amiss with their current agent. Additionally, if this application is to be synced with emails/text messages in the future, the contact information is already there to use.
+
+4. **Decision:** Use Next.js and React for the frontend, Next.js API routes for the backend, and SQLite for the database.
+   **Options:** Use separate services with hosted Postgres, or keep the application and rules together with SQLite.
+   **Why:** This provides interactive screens, server-enforced workflow rules and real persistence without adding unnecessary services for a small demo.
+
+5. **Decision:** Host the app on Railway with a persistent SQLite volume.
+   **Options:** Use Vercel with Supabase/Postgres, or use Railway with the existing SQLite implementation.
+   **Why:** Railway supports the current database without a rewrite, and the persistent volume keeps data across redeploys.
 
 ## Assumptions
 
-- Investors are usually identified before an offer, and Daniel presents offers for them. An investor is optional.
-- `properties.json` listing status is not the deal stage.
-- Stale limits suit all agents. If not, they would need to be configurable per agent or deal.
-- One small team. More teams would need team-scoped permissions and another database.
+- Investors are usually identified before an offer.
+- Daniel presents offers on investors’ behalf.
+- Stale limits are starting values and may eventually need to vary by agent or deal.
+- An investor is optional.
+- The data is synthetic.
+- The app is for one small team.
+
+If these assumptions are wrong, the product would need configurable rules, stronger team permissions, different investor workflows or a more scalable database.
 
 ## What I cut
 
-Configurable stale limits, AI follow-up drafts and deal-history questions, email and text sync, manager messages to agents, investor grouping and rent potential, scheduled photo deletion, and a native app. None is needed to stop a follow-up slipping, and copy and paste covers communication for now.
+I did not build AI message generation, email/text synchronization, configurable stale limits, scheduled photo deletion, investor grouping, rent analysis, a native mobile app or full AI deal questions.
+
+Cutting these was the right call for 24 hours because the core problem was missed follow-ups, not communication automation or advanced reporting.
 
 ## What broke
 
-- The README said setting `DATABASE_URL` would switch to Postgres. The code never supported it. Found while checking the brief; removed.
-- A style edit deleted the manager chart's styling while tests still passed. Found by looking at the page; restored.
-- A "Where deals stall" chart was planned on stage history, but seeded deals have almost none. It measures time in the current stage instead.
+- Priya’s role switch initially changed the selector but not the visible manager view. The renderer was corrected.
+- The first mobile layout was too long, and queues and contact lists needed contained scrolling. In fact, many layout changes were adapted specifically for mobile to make it intuitive for mobile users.
+- Many repeated design elements throughout the pages, making the app pages hard to distinguish. I searched for relevant UI's to reference before applying and adapting them to the application.
+- Stage arrows initially committed immediately. This meant if I moved up a stage on accident and moved back a stage, a reason would be required. The interaction was changed to Change → Select → commit so that users could confirm their stage without every misclick being logged.
+- The app also had an incorrect date, placeholder text, an unstyled checklist and a layout gap. These were corrected.
+- A held or waiting deal with a near closing disappeared from Today. The rule was fixed and tested.
 
-- A deal on hold or waiting on a reply dropped off Today even with a closing the next day, against my own rule. Found by trying edge cases; fixed and tested.
+I verified the current implementation with 41 passing tests, production builds, desktop and mobile screenshots, and manual checks using Daniel, Ida and Priya.
 
 ## Hosting and cost
 
-Railway, one instance, SQLite on a mounted volume. About $0 on the Free plan or $5 a month on Hobby. With 1,000 users tomorrow, the single SQLite server breaks first: database calls block the one Node process, photos stored in the database would fill the disk, and there is no rate limiting.
+The current app is hosted on Railway and uses SQLite on a persistent volume. The estimated cost is about $0 on the Free plan or $5 per month on Hobby at this scale.
 
-## With one more week
+If 1,000 people used it tomorrow, the single SQLite server would be the first limitation. Database work would compete inside one Node process, photo data would fill the disk, and the app would need stronger authentication, rate limiting and a hosted database.
 
-1. Real accounts and rate limiting, because the public demo logins let anyone change the data.
-2. Hosted Postgres and photo file storage, because the single disk limits growth.
-3. Editable AI follow-up drafts, which save Daniel time once the data is safe.
+## If I had one more week
+
+1. Add more accounts to see how the application reacts to scale.
+2. Stronger authentication and rate limiting because the public demo accounts are not safe for real users.
+3. Generate follow-up messages with LLM using context of the deal and contact information of customer.
+4. Have configurable stale deal time limits for each stage of a deal because each deal runs on a different timeline.
+5. Schedule photo deletion so the application isn't overloaded with unused data.
+6. Add an AI chatbot which managers can use to retrieve specific information about a deals, agents, and other details.
+7. Add configurable notifications for managers so they can create their own alerts based on different situation (high urgency alert, low urgency alert, etc.), along with some additional presets.
+8. Test the workflow with real agents, especially the daily checklist, note pictures, stage chart and distinction between next move and deal status.
+9. Move to hosted Postgres and external photo storage so the app can scale beyond one Railway instance.

@@ -2,45 +2,58 @@
 
 ## Tools I used
 
-- **Freebuff** (AI coding agent): building and editing the Porchlight UI, running tests and builds, updating docs.
-- **Claude Code** (Claude Sonnet 5.6): UI redesigns, list sorting, manager chart and overdue alert, tests, deployment setup, README and log drafts.
+I used the free version of Claude during the initial planning stages. I worked through product details such as camera notes, speech-to-text, toggleable stale dates, early UI designs and stack choices.
+
+I used Codex to carry out Claude’s initial design plans and to copy design elements from a UI I referenced. I switched between Codex models depending on the task: Luna for quick answers, Sol for building, and Astra for replicating UI design.
+
+When I had a new UI idea, I returned to Claude and described what I wanted. Claude helped structure my idea into a prompt, which I relayed to Codex. Codex built the change, and I directly told Codex what needed to be corrected after reviewing it.
+
+I used T3 Code to continue working with Claude Code, and Freebuff for additional UI testing and feedback. During periods when Codex and Claude Code were unavailable, I used Freebuff to continue manual UI testing and review the application’s general feel and flow.
 
 ## Three prompts that mattered
 
-1. **"For every search thing in the application, you should also be able to sort."** Goal: make long lists usable. Kept: one shared sort module used on all three searches.
-2. **"Analyze design of agent today screen, we want to apply that to the manager agents screen."** Goal: consistency between roles. The full copy of the layout was too much, so I had it rolled back and kept only the component styling.
-3. **Pasting the track brief back in near the end.** Goal: check the product against the requirements. This exposed that Priya couldn't see value by stage and that the README claimed database support that didn't exist.
+1. **“Replace Today with an Overview: up to 5 priority actions.”**
+   I was trying to make Daniel’s first screen immediately useful. The result became the daily checklist, Next up section and upcoming dates.
+
+2. **“Redesign the deal drawer so the controls are next to what they affect instead of all grouped under actions.”**
+   I was trying to make the workflow easier to understand. The result separated stage controls, next move, deal status and editable details.
+
+3. **“Make flow charts showing the stages with notes underneath the nodes for each deal.”**
+   I was trying to make deal progression understandable at a glance. The result was a visual stage journey with notes beneath each stage.
 
 ## Where the AI was wrong
 
-- The README said setting `DATABASE_URL` would move storage to Postgres. No code read it. Caught by searching the code before deploying; removed.
-- A scripted style edit cut off everything after one comment, leaving the manager chart unstyled. All tests passed. Caught by viewing the page; restored from a backup.
-- Redesigns that sounded good were clunky or generic in use (a "street" of houses for agents, blue and plum stage colors). I rejected them and asked for a revert or the project's palette.
+- The app initially claimed that `DATABASE_URL` would switch storage to Postgres, but no code supported it. I found this by searching the repository and removed the claim.
+- Priya’s role selector changed, but the visible manager view did not. I caught this by switching accounts manually and corrected the renderer.
+- The first waiting design added a check-back date, and the first stage arrows committed immediately. I reviewed the interaction and changed both designs.
+- The first mobile layout was too long, the queue and contact lists needed contained scrolling, and “No next step” had poor contrast. I caught these through visual review and requested fixes.
+- Closing was initially styled as red, implying that it was a bad outcome even though it represents a successful outcome. I corrected that distinction.
 
 ## How I verified the work
 
-- `npm test` (41 tests): stage moves, required reasons, revival, stale boundaries, hold, Today ranking, waiting deals, the more-than-10-overdue alert, value totals, agent and Priya permissions, and saved notes and contacts.
-- Gaps: no automated layout tests.
-- A production build started on an empty database, seeded it and accepted a sign-in.
-- Screens were checked by eye, with desktop and phone-width screenshots for the larger redesigns.
+- I ran the current automated suite, and all 41 tests passed.
+- I tested stage moves, backward reasons, fall-through, revival, stale limits, holds, waiting, Today ordering, value totals, permissions, contacts and notes.
+- I built the production app and checked that it started with an empty database, seeded data and accepted sign-in.
+- I switched manually between Daniel, Ida and Priya.
+- I checked desktop and 375px mobile layouts, contrast, clipping, navbar behavior, the fullscreen deal view and scrollable notes.
+- I ran `git diff --check`.
 
 ## What I did without AI
 
-- **Product direction and scope:** Moved the work from building immediately to writing a build plan for another agent. Set the goal of eventual deployment, an app version, and the MVP checklist. Directed the product to fit Daniel's existing workflow instead of changing it. Asked for a short Codex handoff containing decisions and mistakes. Approved the stack and first-release scope.
-- **Notes and capture:** Proposed photos, written notes, voice-to-text, and recording in-person visits as possible capture methods. Required date and time stamps on notes. Decided not to retain photos on closed deals and approved a 30-day deletion delay.
-- **Stages and deal history:** Approved the stages and core flow. Requested a stage chart with a reason dropdown and custom reasons for backward moves. Raised the cases of sudden house damage, a better homeowner offer, and an investor backing out. Questioned whether “Fell through” and “Looking for investor” belonged as stages and whether fallen-through houses should remain in the database. Added the On hold feature after it was suggested.
-- **Attention and follow-ups:** Proposed a baseline stale limit that could eventually be adjusted per agent and deal. Approved the stale limits, Today ordering, definition of “stuck,” and next-step rule.
-- **Managers and accounts:** Proposed multiple demo accounts, including a second agent, Ida. Requested an alert when an agent has more than 10 overdue items. Proposed manager suggestions, notes, and messages to agents. Approved the value calculation and Priya's read-only dashboard.
-- **Investors, properties, and contacts:** Proposed investor and property sections, with deals grouped by investor. Suggested rent potential as a selling point for investors. Raised the need for a contact database for homeowners and investors.
-- **Communication and AI:** Proposed AI answers about deal history and editable follow-up email drafts. Suggested Gemini as the likely AI API. Raised email and message connections, then chose copy and paste for now.
-- **Oversight of the process:** Had two related decisions combined into one. Clarified that the photo idea did not need detailed specifications yet. Required open issues, decisions, and Claude's mistakes to be tracked.
+I decided to fit the product to Daniel’s workflow, specified the daily checklist, chose the visual stage journey, defined the stage rules and decided what to defer.
 
-Some of these ideas were deferred; see the decision log for what shipped.
+I also manually reviewed the product, identified confusing screens, tested the role switch, requested the mobile behavior and decided how the deal drawer and history should work.
 
-**What I would not trust AI to do on a team:** TODO, in your own words.
-
-- **Testing the intuitiveness of an application:**
+I would not trust AI to decide whether an application is intuitive. It can implement a flow and pass tests, but a person still needs to use the product and judge whether the screen is understandable and actionable.
 
 ## Full history
 
-TODO: add export links or transcript files for Freebuff, Claude Code and any other tool used.
+- [Claude project conversation](https://claude.ai/share/01372f42-b1cf-41fd-a89b-11a6fd9578ca)
+- [Claude Code transcript](../transcripts/claude-code-transcript.md)
+- [Codex chat 1 transcript](../transcripts/codex_transcript_chat1.md)
+- [Codex chat 2 transcript](../transcripts/codex_transcript_chat2.md)
+- [Codex chat 3 transcript](../transcripts/codex_transcript_chat3.md)
+- [Codex chat 4 transcript](../transcripts/codex_transcript_chat4.md)
+- [Freebuff transcript](../transcripts/freebuff_transcript.md)
+
+The repository does not contain a separate general Claude transcript file; the Claude share link above is the available record for that work.
