@@ -2,7 +2,7 @@
 
 ## Tools I used
 
-I used the free version of Claude during the initial planning stages. I worked through product details such as camera notes, speech-to-text, toggleable stale dates, early UI designs and stack choices.
+I used the free version of Claude during the initial planning stages. I worked through product details such as attaching camera photos to notes, speech-to-text, toggleable stale dates, early UI designs and stack choices.
 
 I used Codex to carry out Claude’s initial design plans and to copy design elements from a UI I referenced. I switched between Codex models depending on the task: Luna for quick answers, Sol for building, and Astra for replicating UI design.
 

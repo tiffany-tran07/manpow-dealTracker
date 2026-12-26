@@ -65,9 +65,12 @@ If 1,000 people used it tomorrow, the single SQLite server would be the first li
 1. Add more accounts to see how the application reacts to scale.
 2. Stronger authentication and rate limiting because the public demo accounts are not safe for real users.
 3. Generate follow-up messages with LLM using context of the deal and contact information of customer.
-4. Have configurable stale deal time limits for each stage of a deal because each deal runs on a different timeline.
-5. Schedule photo deletion so the application isn't overloaded with unused data.
-6. Add an AI chatbot which managers can use to retrieve specific information about a deals, agents, and other details.
-7. Add configurable notifications for managers so they can create their own alerts based on different situation (high urgency alert, low urgency alert, etc.), along with some additional presets.
-8. Test the workflow with real agents, especially the daily checklist, note pictures, stage chart and distinction between next move and deal status.
-9. Move to hosted Postgres and external photo storage so the app can scale beyond one Railway instance.
+4. Add image-to-text for note photos so agents can extract written details from a property image instead of typing them manually.
+5. Have configurable stale deal time limits for each stage of a deal because each deal runs on a different timeline.
+6. Have next steps be a checklist of all the steps needed to progress to the next stage, each item with its own deadline. When all items are completed, agent knows to move to the next stage.
+7. Schedule photo deletion so the application isn't overloaded with unused data.
+8. Add an AI chatbot which managers can use to retrieve specific information about a deal, agents, and other details.
+9. Add configurable notifications for managers so they can create their own alerts based on different situations (high urgency alert, low urgency alert, etc.), along with some additional presets.
+10. Allow managers to reassign deals to other agents (help redistribute workload) and edit deals when they deem necessary.
+11. Test the workflow with real agents, especially the daily checklist, note pictures, image-to-text, stage chart and distinction between next move and deal status.
+12. Move to hosted Postgres and external photo storage so the app can scale beyond one Railway instance.
